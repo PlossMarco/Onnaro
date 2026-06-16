@@ -75,7 +75,7 @@ namespace AppGluecks.Data.Migrations
                     b.Property<DateTime>("Payout")
                         .HasColumnType("TEXT");
 
-                    b.Property<decimal>("Price")
+                    b.Property<decimal>("Prize")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("Runtime")

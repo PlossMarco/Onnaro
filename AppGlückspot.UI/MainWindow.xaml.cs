@@ -32,5 +32,26 @@ namespace AppGlueckspot.UI
             var text = string.Join("\n", alle.Select(u => $"{u.Id}: {u.Name} – {u.Tickets} Tickets"));
             MessageBox.Show(text, $"{alle.Count} User in der DB");
         }
+        private void TestButton_Click2(object sender, RoutedEventArgs e)
+        {
+            var service = new UserService();
+            service.AddTicket(1);
+
+            var alle = service.GetAllUsers();
+            var text = string.Join("\n", alle.Select(u => $"{u.Id}: {u.Name} – {u.Tickets} Tickets"));
+            MessageBox.Show(text, $"{alle.Count} User in der DB");
+        }
+        private void TestButton_Click3(object sender, RoutedEventArgs e)
+        {
+            var service = new PotService();
+            var pot = service.AddPot("Tagestopf", 500, DateTime.Now.AddDays(1), Runtime.Tag);
+
+            var alle = service.GetAllPots();
+            var text = string.Join("\n", alle.Select(p => $"{p.Id}: {p.Name} – {p.Prize} Jackpot {p.Runtime} {p.Payout}"));
+            MessageBox.Show(text, $"alt: {alle.Count} Gewinn / Tickets");
+
+            var partService = new ParticipationService();
+            partService.AddParticipation(1, pot.Id, 30);
+        }
     }
 }

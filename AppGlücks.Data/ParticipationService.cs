@@ -1,0 +1,29 @@
+﻿using AppGlückspot.Core;
+using AppGlueckspot.Core;
+using System;
+using System.Collections.Generic;
+using System.Text;
+using System.Xml.Linq;
+
+namespace AppGlueckspot.Data
+{
+    public class ParticipationService
+    {
+        public void AddParticipation(int userId, int potId, decimal einsatz)
+        {
+            using var context = new AppDbContext();
+            var user = context.Users.FirstOrDefault(u => u.Id == userId);
+            var pot = context.Pots.FirstOrDefault(p => p.Id == potId);
+
+            var regeln = new StakeRegeln();
+            var erfolg = regeln.AddStake(user, pot, einsatz);
+
+            if (erfolg)
+            {
+                var participation = new Participation { UserId = userId, PotId = potId, Stake = einsatz } ;
+                context.Participations.Add(participation);
+                context.SaveChanges();
+            }
+        }
+    }
+}
