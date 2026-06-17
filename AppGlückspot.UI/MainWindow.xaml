@@ -1,17 +1,26 @@
 ﻿<Window x:Class="AppGlueckspot.UI.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:AppGlueckspot.UI"
-        mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
+        Title="AppGlückspot" Height="700" Width="420"
+        Background="{StaticResource BgDark}"
+        WindowStartupLocation="CenterScreen">
     <Grid>
-        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-            <Button Content="DB-Test" Width="120" Height="40" Click="TestButton_Click"/>
-            <Button Content="AddTicket-Test" Width="120" Height="40" Click="TestButton_Click2" Margin="0,10,0,0"/>
-            <Button Content="AddPot-Test" Width="120" Height="40" Click="TestButton_Click3" Margin="0,10,0,0"/>
-            <Button Content="AddDraw-Test" Width="120" Height="40" Click="TestButton_Click4" Margin="0,10,0,0"/>
-        </StackPanel>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="56"/>
+        </Grid.RowDefinitions>
+
+        <!-- Hauptbereich: hier wird der aktive Screen angezeigt -->
+        <ContentControl x:Name="MainContent" Grid.Row="0"/>
+
+        <!-- Navigationsleiste unten -->
+        <Border x:Name="NavBar" Grid.Row="1" Background="{StaticResource BgNav}" Visibility="Collapsed">
+            <UniformGrid Columns="4">
+                <Button Content="🏠 Home" Style="{StaticResource NavButton}" Click="NavHome_Click"/>
+                <Button Content="🎟 Tickets" Style="{StaticResource NavButton}" Click="NavTickets_Click"/>
+                <Button Content="🏆 Winners" Style="{StaticResource NavButton}" Click="NavWinners_Click"/>
+                <Button Content="👤 Profile" Style="{StaticResource NavButton}" Click="NavProfile_Click"/>
+            </UniformGrid>
+        </Border>
     </Grid>
 </Window>

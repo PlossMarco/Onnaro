@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.ComponentModel.Design;
 using System.Linq;
 using AppGlückspot.Core;
 using AppGlueckspot.Core;
@@ -14,6 +15,30 @@ namespace AppGlueckspot.Data
             context.Users.Add(user);
             context.SaveChanges();
             return user;
+        }
+
+        public void Register(string name, string password)
+        {
+            using var context = new AppDbContext();
+            string hash = BCrypt.Net.BCrypt.HashPassword(password);
+            var user = new User { Name = name, Password = hash };
+            context.Users.Add(user);
+            context.SaveChanges();
+        }
+
+        public User Login(string name, string password)
+        {
+            using var context = new AppDbContext();
+            var user = context.Users.FirstOrDefault(u => u.Name == name);
+            if (user == null)
+                return null;
+
+            bool korrekt = BCrypt.Net.BCrypt.Verify(password, user.Password);
+
+            if (korrekt)
+                return user;
+
+            return null;
         }
 
         public List<User> GetAllUsers()

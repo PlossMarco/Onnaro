@@ -1,0 +1,11 @@
+﻿<UserControl x:Class="AppGlueckspot.UI.Views.MyTicketsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="Transparent">
+    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+        <TextBlock Text="🏆 Winners" FontSize="24" FontWeight="Bold" 
+                   Foreground="{StaticResource AccentGold}" HorizontalAlignment="Center"/>
+        <TextBlock Text="Meine Tickets kommen hier her" FontSize="14" 
+                   Foreground="{StaticResource TextSecondary}" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+    </StackPanel>
+</UserControl>
