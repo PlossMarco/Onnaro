@@ -11,6 +11,7 @@
             <Button Content="DB-Test" Width="120" Height="40" Click="TestButton_Click"/>
             <Button Content="AddTicket-Test" Width="120" Height="40" Click="TestButton_Click2" Margin="0,10,0,0"/>
             <Button Content="AddPot-Test" Width="120" Height="40" Click="TestButton_Click3" Margin="0,10,0,0"/>
+            <Button Content="AddDraw-Test" Width="120" Height="40" Click="TestButton_Click4" Margin="0,10,0,0"/>
         </StackPanel>
     </Grid>
 </Window>

@@ -53,5 +53,11 @@ namespace AppGlueckspot.UI
             var partService = new ParticipationService();
             partService.AddParticipation(1, pot.Id, 30);
         }
+        private void TestButton_Click4(object sender, RoutedEventArgs e)
+        {
+            var service = new DrawService();
+            var draw = service.AddDraw(1);
+            MessageBox.Show($"User {draw.UserId} hat {draw.Payout} gewonnen!\nZeitpunkt: {draw.Drawing}");
+        }
     }
 }

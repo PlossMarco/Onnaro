@@ -1,0 +1,24 @@
+﻿using AppGlückspot.Core;
+using AppGlueckspot.Core;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace AppGlueckspot.Data
+{
+    public class DrawService
+    {
+        public Draw AddDraw(int potId)
+        {
+            using var context = new AppDbContext();
+            var pot = context.Pots.FirstOrDefault(p => p.Id == potId);
+            var teilnehmer = context.Participations.Where(p => p.PotId == potId).ToList();
+            var regeln = new DrawRegeln();
+            var gewinner = regeln.ExecuteDraw(teilnehmer);
+            var draw = new Draw { PotId = potId, UserId = gewinner.UserId, Payout =  pot.Prize, Drawing = DateTime.Now };
+            context.Draws.Add(draw);
+            context.SaveChanges();
+            return draw;
+        }
+    }
+}

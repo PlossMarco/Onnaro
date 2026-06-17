@@ -10,6 +10,8 @@ namespace AppGlückspot.Core
     {
         public Participation ExecuteDraw(List<Participation> stakes)
         {
+            if (stakes.Count == 0) return null;
+
             Random rnd = new Random();
 
             var gesamt = stakes.Sum(s => s.Stake);
