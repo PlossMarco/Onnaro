@@ -46,6 +46,7 @@ namespace AppGlueckspot.UI
 
         public void LoginSuccessful()
         {
+            homePage = new HomePage();
             NavBar.Visibility = Visibility.Visible;
             MainContent.Content = homePage;
         }

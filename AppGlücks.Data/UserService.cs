@@ -17,13 +17,22 @@ namespace AppGlueckspot.Data
             return user;
         }
 
-        public void Register(string name, string password)
+        public bool Register(string name, string password)
         {
             using var context = new AppDbContext();
+
+            var user = context.Users.FirstOrDefault(u => u.Name == name);
+            if (user != null)
+
+                return false;
+
+            
             string hash = BCrypt.Net.BCrypt.HashPassword(password);
-            var user = new User { Name = name, Password = hash };
+            var newUser = new User { Name = name, Password = hash };
             context.Users.Add(user);
             context.SaveChanges();
+            return true;
+            
         }
 
         public User Login(string name, string password)

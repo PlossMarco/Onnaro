@@ -32,14 +32,40 @@ namespace AppGlueckspot.UI.Views
         {
             if (string.IsNullOrWhiteSpace(TxtName.Text) || TxtPassword.Password.Length < 3)
             {
+                TxtStatus.Foreground = System.Windows.Media.Brushes.Tomato;
                 TxtStatus.Text = "Name darf nicht leer sein, Passwort mind. 3 Zeichen.";
+                ShakeControl(TxtStatus);
                 return;
             }
 
             var service = new UserService();
-            service.Register(TxtName.Text, TxtPassword.Password);
-            TxtStatus.Foreground = System.Windows.Media.Brushes.LimeGreen;
-            TxtStatus.Text = "Registrierung erfolgreich! Jetzt einloggen.";
+            bool erfolg = service.Register(TxtName.Text, TxtPassword.Password);
+
+            if (erfolg)
+            {
+                TxtStatus.Foreground = System.Windows.Media.Brushes.LimeGreen;
+                TxtStatus.Text = "Registrierung erfolgreich! Jetzt einloggen.";
+            }
+            else
+            {
+                TxtStatus.Foreground = System.Windows.Media.Brushes.Tomato;
+                TxtStatus.Text = "Name bereits vergeben!";
+                ShakeControl(TxtStatus);
+            }
+        }
+        private void ShakeControl(FrameworkElement element)
+        {
+            var animation = new System.Windows.Media.Animation.DoubleAnimation
+            {
+                From = -10,
+                To = 10,
+                Duration = TimeSpan.FromMilliseconds(50),
+                AutoReverse = true,
+                RepeatBehavior = new System.Windows.Media.Animation.RepeatBehavior(3)
+            };
+            var transform = new System.Windows.Media.TranslateTransform();
+            element.RenderTransform = transform;
+            transform.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, animation);
         }
     }
 }
