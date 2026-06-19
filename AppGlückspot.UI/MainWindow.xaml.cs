@@ -1,8 +1,10 @@
 ﻿using AppGlueckspot.Core;
 using AppGlueckspot.Data;
+using AppGlueckspot.UI.Views;
 using Microsoft.EntityFrameworkCore;
 using System.Windows;
-using AppGlueckspot.UI.Views;
+using System.Windows.Controls;
+using System.Xml.Linq;
 
 namespace AppGlueckspot.UI
 {
@@ -19,6 +21,31 @@ namespace AppGlueckspot.UI
             InitializeComponent();
             using var context = new AppDbContext();
             context.Database.Migrate();
+
+            // Pots erstellen
+            if (!context.Pots.Any())
+            {
+                // Berechnung Runtime Weekly
+                int heute = (int)DateTime.Today.DayOfWeek;
+                int freitag = (int)DayOfWeek.Friday;
+                int weeklyPayout = (freitag - heute + 7) % 7;
+
+                // Berechnung Runtime Monthly
+                int tageImMonat = DateTime.DaysInMonth(DateTime.Today.Year, DateTime.Today.Month);
+                var monthlyPayout = new DateTime(DateTime.Today.Year, DateTime.Today.Month, tageImMonat).AddHours(12);
+
+                // Berechnung Runtime Yearly
+                var yearlyPayout = new DateTime(DateTime.Today.Year, 12, 1).AddHours(12);
+
+                var potService = new PotService();
+                potService.AddPot("Daily", 0, DateTime.Today.AddHours(12), Runtime.Tag);
+                potService.AddPot("Weekly", 0, DateTime.Today.AddDays(weeklyPayout).AddHours(12), Runtime.Woche);
+                potService.AddPot("Monthly", 0, monthlyPayout, Runtime.Monat);
+                potService.AddPot("Yearly", 0, yearlyPayout, Runtime.Jahr);
+
+            }
+
+
 
             // Startseite anzeigen
             MainContent.Content = new LoginPage();

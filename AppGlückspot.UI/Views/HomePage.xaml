@@ -18,29 +18,29 @@
                 <Border Style="{StaticResource PotCard}">
                     <StackPanel>
                         <TextBlock Text="DAILY POT" Foreground="{StaticResource TextSecondary}" FontSize="11"/>
-                        <TextBlock Text="€250.00" Foreground="{StaticResource GreenPrice}" FontSize="22" FontWeight="Bold"/>
-                        <TextBlock Text="Draw in 12:45:18" Foreground="{StaticResource TextSecondary}" FontSize="11" Margin="0,6,0,0"/>
+                        <TextBlock x:Name="TxtDailyPrize" Text="€0.00" Foreground="{StaticResource GreenPrice}" FontSize="22" FontWeight="Bold"/>
+                        <TextBlock x:Name="TxtDailyCountdown" Foreground="{StaticResource TextSecondary}" FontSize="11" Margin="0,6,0,0"/>
                     </StackPanel>
                 </Border>
                 <Border Style="{StaticResource PotCard}">
                     <StackPanel>
                         <TextBlock Text="WEEKLY POT" Foreground="{StaticResource TextSecondary}" FontSize="11"/>
-                        <TextBlock Text="€1,250.00" Foreground="{StaticResource BluePrice}" FontSize="22" FontWeight="Bold"/>
-                        <TextBlock Text="Draw in 2d 12h 45m" Foreground="{StaticResource TextSecondary}" FontSize="11" Margin="0,6,0,0"/>
+                        <TextBlock x:Name="TxtWeeklyPrize" Text="€0.00" Foreground="{StaticResource BluePrice}" FontSize="22" FontWeight="Bold"/>
+                        <TextBlock x:Name="TxtWeeklyCountdown" Foreground="{StaticResource TextSecondary}" FontSize="11" Margin="0,6,0,0"/>
                     </StackPanel>
                 </Border>
                 <Border Style="{StaticResource PotCard}">
                     <StackPanel>
                         <TextBlock Text="MONTHLY POT" Foreground="{StaticResource TextSecondary}" FontSize="11"/>
-                        <TextBlock Text="€5,320.00" Foreground="{StaticResource PurplePrice}" FontSize="22" FontWeight="Bold"/>
-                        <TextBlock Text="Draw in 15d 12h 45m" Foreground="{StaticResource TextSecondary}" FontSize="11" Margin="0,6,0,0"/>
+                        <TextBlock x:Name="TxtMonthlyPrize" Text="€0.00" Foreground="{StaticResource PurplePrice}" FontSize="22" FontWeight="Bold"/>
+                        <TextBlock x:Name="TxtMonthlyCountdown" Foreground="{StaticResource TextSecondary}" FontSize="11" Margin="0,6,0,0"/>
                     </StackPanel>
                 </Border>
                 <Border Style="{StaticResource PotCard}">
                     <StackPanel>
                         <TextBlock Text="YEARLY POT" Foreground="{StaticResource TextSecondary}" FontSize="11"/>
-                        <TextBlock Text="€25,680.00" Foreground="{StaticResource AccentGold}" FontSize="22" FontWeight="Bold"/>
-                        <TextBlock Text="Draw in 152d 12h 45m" Foreground="{StaticResource TextSecondary}" FontSize="11" Margin="0,6,0,0"/>
+                        <TextBlock x:Name="TxtYearlyPrize" Text="€0.00" Foreground="{StaticResource AccentGold}" FontSize="22" FontWeight="Bold"/>
+                        <TextBlock x:Name="TxtYearlyCountdown" Foreground="{StaticResource TextSecondary}" FontSize="11" Margin="0,6,0,0"/>
                     </StackPanel>
                 </Border>
             </UniformGrid>

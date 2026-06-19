@@ -29,7 +29,7 @@ namespace AppGlueckspot.Data
             
             string hash = BCrypt.Net.BCrypt.HashPassword(password);
             var newUser = new User { Name = name, Password = hash };
-            context.Users.Add(user);
+            context.Users.Add(newUser);
             context.SaveChanges();
             return true;
             
