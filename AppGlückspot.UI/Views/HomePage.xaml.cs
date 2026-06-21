@@ -3,6 +3,7 @@ using AppGlueckspot.Data;
 using Microsoft.VisualBasic;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Threading;
 
 namespace AppGlueckspot.UI.Views
@@ -10,10 +11,11 @@ namespace AppGlueckspot.UI.Views
     public partial class HomePage : UserControl
     {
         private DispatcherTimer countingDown;
-        private DateTime payoutDaily;
-        private DateTime payoutWeekly;
-        private DateTime payoutMonthly;
-        private DateTime payoutYearly;
+        private Pot potDaily = null!;
+        private Pot potWeekly = null!;
+        private Pot potMonthly = null!;
+        private Pot potYearly = null!;
+
 
         public HomePage()
         {
@@ -28,34 +30,42 @@ namespace AppGlueckspot.UI.Views
                 // Pot´s aus der DB laden
                 var service = new PotService();
                 var alle = service.GetAllPots();
-                var potDaily = alle.FirstOrDefault(p => p.Runtime == Runtime.Tag);
-                var potWeekly = alle.FirstOrDefault(p => p.Runtime == Runtime.Woche);
-                var potMonthly = alle.FirstOrDefault(p => p.Runtime == Runtime.Monat);
-                var potYearly = alle.FirstOrDefault(p => p.Runtime == Runtime.Jahr);
+                potDaily = alle.FirstOrDefault(p => p.Runtime == Runtime.Tag);
+                potWeekly = alle.FirstOrDefault(p => p.Runtime == Runtime.Woche);
+                potMonthly = alle.FirstOrDefault(p => p.Runtime == Runtime.Monat);
+                potYearly = alle.FirstOrDefault(p => p.Runtime == Runtime.Jahr);
 
                 // aktueller Countdown/Pot berechnen und übergeben
                 // DailyPot Countdown
-                payoutDaily = potDaily.Payout;
-                var dailyCountdown = payoutDaily - DateTime.Now;
-                TxtDailyCountdown.Text = $"{dailyCountdown.Hours:D2}:{dailyCountdown.Minutes:D2}:{dailyCountdown.Seconds:D2}";
+                var dailyCountdown = potDaily.Payout - DateTime.Now;
+                if (dailyCountdown.TotalSeconds > 0)
+                    TxtDailyCountdown.Text = $"{dailyCountdown.Hours:D2}:{dailyCountdown.Minutes:D2}:{dailyCountdown.Seconds:D2}";
+                else
+                    TxtDailyCountdown.Text = "Ziehung fällig!";
 
                 // WeeklyPot Countdown
-                payoutWeekly = potWeekly.Payout;
-                var weeklyCountdown = payoutWeekly - DateTime.Now;
-                TxtWeeklyCountdown.Text = $"{weeklyCountdown.Days:D2} Days {weeklyCountdown.Hours:D2}:{weeklyCountdown.Minutes:D2}:{weeklyCountdown.Seconds:D2}";
+                var weeklyCountdown = potWeekly.Payout - DateTime.Now;
+                if (weeklyCountdown.TotalSeconds > 0)
+                    TxtWeeklyCountdown.Text = $"{weeklyCountdown.Days}d {weeklyCountdown.Hours:D2}:{weeklyCountdown.Minutes:D2}:{weeklyCountdown.Seconds:D2}";
+                else
+                    TxtWeeklyCountdown.Text = "Ziehung fällig!";
 
                 // MonthlyPot Countdown
-                payoutMonthly = potMonthly.Payout;
-                var monthlyCountdown = payoutMonthly - DateTime.Now;
-                TxtMonthlyCountdown.Text = $"{monthlyCountdown.Days:D2} Days {monthlyCountdown.Hours:D2}:{monthlyCountdown.Minutes:D2}:{monthlyCountdown.Seconds:D2}";
+                var monthlyCountdown = potMonthly.Payout - DateTime.Now;
+                if (monthlyCountdown.TotalSeconds > 0)
+                    TxtMonthlyCountdown.Text = $"{monthlyCountdown.Days}d {monthlyCountdown.Hours:D2}:{monthlyCountdown.Minutes:D2}:{monthlyCountdown.Seconds:D2}";
+                else
+                    TxtMonthlyCountdown.Text = "Ziehung fällig!";
 
                 // YearlyPot Countdown
-                payoutYearly = potYearly.Payout;
-                var yearlyCountdown = payoutYearly - DateTime.Now;
-                TxtYearlyCountdown.Text = $"{yearlyCountdown.Days:D2} Days {yearlyCountdown.Hours:D2}:{yearlyCountdown.Minutes:D2}:{yearlyCountdown.Seconds:D2}";
+                var yearlyCountdown = potYearly.Payout - DateTime.Now;
+                if (yearlyCountdown.TotalSeconds > 0)
+                    TxtYearlyCountdown.Text = $"{yearlyCountdown.Days}d {yearlyCountdown.Hours:D2}:{yearlyCountdown.Minutes:D2}:{yearlyCountdown.Seconds:D2}";
+                else
+                    TxtYearlyCountdown.Text = "Ziehung fällig!";
 
                 // aktueller Preispool/Pot übergeben
-                TxtDailyPrize.Text = $"€{potDaily.Prize:F2}";
+                TxtDailyPrize.Text = $"€{potDaily.Prize:F2}";  
                 TxtWeeklyPrize.Text = $"€{potWeekly.Prize:F2}";
                 TxtMonthlyPrize.Text = $"€{potMonthly.Prize:F2}";
                 TxtYearlyPrize.Text = $"€{potYearly.Prize:F2}";
@@ -65,7 +75,7 @@ namespace AppGlueckspot.UI.Views
                 countingDown.Start();
 
 
-        TxtMyTickets.Text = AppState.CurrentUser.Tickets.ToString();
+                TxtMyTickets.Text = AppState.CurrentUser.Tickets.ToString();
 
 
             }
@@ -78,20 +88,57 @@ namespace AppGlueckspot.UI.Views
             AppState.CurrentUser.Tickets++;
             TxtMyTickets.Text = AppState.CurrentUser.Tickets.ToString();
         }
-        private void Timer_Tick(object sender, EventArgs e)
+        private void Timer_Tick(object? sender, EventArgs e)
         {
-            var dailyCountdown = payoutDaily - DateTime.Now;
-            TxtDailyCountdown.Text = $"{dailyCountdown.Hours:D2}:{dailyCountdown.Minutes:D2}:{dailyCountdown.Seconds:D2}";
+            var dailyCountdown = potDaily.Payout - DateTime.Now;
+            if (dailyCountdown.TotalSeconds > 0)
+                TxtDailyCountdown.Text = $"{dailyCountdown.Hours:D2}:{dailyCountdown.Minutes:D2}:{dailyCountdown.Seconds:D2}";
+            else
+                TxtDailyCountdown.Text = "Ziehung fällig!";
 
-            var weeklyCountdown = payoutWeekly - DateTime.Now;
-            TxtWeeklyCountdown.Text = $"{weeklyCountdown.Days:D2} Days {weeklyCountdown.Hours:D2}:{weeklyCountdown.Minutes:D2}:{weeklyCountdown.Seconds:D2}";
+            var weeklyCountdown = potWeekly.Payout - DateTime.Now;
+            if (weeklyCountdown.TotalSeconds > 0)
+                TxtWeeklyCountdown.Text = $"{weeklyCountdown.Days}d {weeklyCountdown.Hours:D2}:{weeklyCountdown.Minutes:D2}:{weeklyCountdown.Seconds:D2}";
+            else
+                TxtWeeklyCountdown.Text = "Ziehung fällig!";
 
-            var monthlyCountdown = payoutMonthly - DateTime.Now;
-            TxtMonthlyCountdown.Text = $"{monthlyCountdown.Days:D2} Days {monthlyCountdown.Hours:D2}:{monthlyCountdown.Minutes:D2}:{monthlyCountdown.Seconds:D2}";
 
-            var yearlyCountdown = payoutYearly - DateTime.Now;
-            TxtYearlyCountdown.Text = $"{yearlyCountdown.Days:D2} Days {yearlyCountdown.Hours:D2}:{yearlyCountdown.Minutes:D2}:{yearlyCountdown.Seconds:D2}";
+            var monthlyCountdown = potMonthly.Payout - DateTime.Now;
+            if (monthlyCountdown.TotalSeconds > 0)
+                TxtMonthlyCountdown.Text = $"{monthlyCountdown.Days}d {monthlyCountdown.Hours:D2}:{monthlyCountdown.Minutes:D2}:{monthlyCountdown.Seconds:D2}";
+            else
+                TxtMonthlyCountdown.Text = "Ziehung fällig!";
+
+            var yearlyCountdown = potYearly.Payout - DateTime.Now;
+            if (yearlyCountdown.TotalSeconds > 0)
+                TxtYearlyCountdown.Text = $"{yearlyCountdown.Days}d {yearlyCountdown.Hours:D2}:{yearlyCountdown.Minutes:D2}:{yearlyCountdown.Seconds:D2}";
+            else
+                TxtYearlyCountdown.Text = "Ziehung fällig!";
         }
 
+        private void DailyPot_Click(object sender, MouseButtonEventArgs e)
+        {
+            var dailyStake = new StakePage(potDaily);
+            var mainWindow = (MainWindow)Window.GetWindow(this);
+            mainWindow.MainContent.Content = dailyStake;
+        }
+        private void WeeklyPot_Click(object sender, MouseButtonEventArgs e)
+        {
+            var weeklyStake = new StakePage(potWeekly);
+            var mainWindow = (MainWindow)Window.GetWindow(this);
+            mainWindow.MainContent.Content = weeklyStake;
+        }
+        private void MonthlyPot_Click(object sender, MouseButtonEventArgs e)
+        {
+            var monthlyStake = new StakePage(potMonthly);
+            var mainWindow = (MainWindow)Window.GetWindow(this);
+            mainWindow.MainContent.Content = monthlyStake;
+        }
+        private void YearlyPot_Click(object sender, MouseButtonEventArgs e)
+        {
+            var yearlyStake = new StakePage(potYearly);
+            var mainWindow = (MainWindow)Window.GetWindow(this);
+            mainWindow.MainContent.Content = yearlyStake;
+        }
     }
 }

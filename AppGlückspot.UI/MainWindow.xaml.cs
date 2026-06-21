@@ -53,6 +53,7 @@ namespace AppGlueckspot.UI
 
         private void NavHome_Click(object sender, RoutedEventArgs e)
         {
+            homePage = new HomePage();
             MainContent.Content = homePage;
         }
 

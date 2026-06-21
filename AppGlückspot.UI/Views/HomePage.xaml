@@ -15,28 +15,28 @@
 
             <!-- Pot-Karten 2x2 -->
             <UniformGrid Columns="2">
-                <Border Style="{StaticResource PotCard}">
+                <Border Style="{StaticResource PotCard}" MouseLeftButtonDown="DailyPot_Click">
                     <StackPanel>
                         <TextBlock Text="DAILY POT" Foreground="{StaticResource TextSecondary}" FontSize="11"/>
                         <TextBlock x:Name="TxtDailyPrize" Text="€0.00" Foreground="{StaticResource GreenPrice}" FontSize="22" FontWeight="Bold"/>
                         <TextBlock x:Name="TxtDailyCountdown" Foreground="{StaticResource TextSecondary}" FontSize="11" Margin="0,6,0,0"/>
                     </StackPanel>
                 </Border>
-                <Border Style="{StaticResource PotCard}">
+                <Border Style="{StaticResource PotCard}" MouseLeftButtonDown="WeeklyPot_Click">
                     <StackPanel>
                         <TextBlock Text="WEEKLY POT" Foreground="{StaticResource TextSecondary}" FontSize="11"/>
                         <TextBlock x:Name="TxtWeeklyPrize" Text="€0.00" Foreground="{StaticResource BluePrice}" FontSize="22" FontWeight="Bold"/>
                         <TextBlock x:Name="TxtWeeklyCountdown" Foreground="{StaticResource TextSecondary}" FontSize="11" Margin="0,6,0,0"/>
                     </StackPanel>
                 </Border>
-                <Border Style="{StaticResource PotCard}">
+                <Border Style="{StaticResource PotCard}" MouseLeftButtonDown="MonthlyPot_Click">
                     <StackPanel>
                         <TextBlock Text="MONTHLY POT" Foreground="{StaticResource TextSecondary}" FontSize="11"/>
                         <TextBlock x:Name="TxtMonthlyPrize" Text="€0.00" Foreground="{StaticResource PurplePrice}" FontSize="22" FontWeight="Bold"/>
                         <TextBlock x:Name="TxtMonthlyCountdown" Foreground="{StaticResource TextSecondary}" FontSize="11" Margin="0,6,0,0"/>
                     </StackPanel>
                 </Border>
-                <Border Style="{StaticResource PotCard}">
+                <Border Style="{StaticResource PotCard}" MouseLeftButtonDown="YearlyPot_Click">
                     <StackPanel>
                         <TextBlock Text="YEARLY POT" Foreground="{StaticResource TextSecondary}" FontSize="11"/>
                         <TextBlock x:Name="TxtYearlyPrize" Text="€0.00" Foreground="{StaticResource AccentGold}" FontSize="22" FontWeight="Bold"/>

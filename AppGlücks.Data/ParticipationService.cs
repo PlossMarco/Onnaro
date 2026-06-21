@@ -2,6 +2,7 @@
 using AppGlueckspot.Core;
 using System;
 using System.Collections.Generic;
+using System.Reflection.Metadata.Ecma335;
 using System.Text;
 using System.Xml.Linq;
 
@@ -9,7 +10,7 @@ namespace AppGlueckspot.Data
 {
     public class ParticipationService
     {
-        public void AddParticipation(int userId, int potId, decimal einsatz)
+        public bool AddParticipation(int userId, int potId, decimal einsatz)
         {
             using var context = new AppDbContext();
             var user = context.Users.FirstOrDefault(u => u.Id == userId);
@@ -20,10 +21,19 @@ namespace AppGlueckspot.Data
 
             if (erfolg)
             {
+                var bestehend = context.Participations.FirstOrDefault(p => p.UserId == userId && p.PotId == potId);
+                if (bestehend != null)
+                {
+                    bestehend.Stake += einsatz;
+                }
+                else
+                {
                 var participation = new Participation { UserId = userId, PotId = potId, Stake = einsatz } ;
                 context.Participations.Add(participation);
-                context.SaveChanges();
+                }
+            context.SaveChanges();
             }
+            return erfolg;
         }
     }
 }
