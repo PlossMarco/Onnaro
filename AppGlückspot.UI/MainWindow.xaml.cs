@@ -3,6 +3,7 @@ using AppGlueckspot.Data;
 using AppGlueckspot.UI.Views;
 using Microsoft.EntityFrameworkCore;
 using System.Windows;
+using System.IO;
 using System.Windows.Controls;
 using System.Xml.Linq;
 
@@ -21,6 +22,20 @@ namespace AppGlueckspot.UI
             InitializeComponent();
             using var context = new AppDbContext();
             context.Database.Migrate();
+            if (File.Exists("session.txt"))
+            {
+                var userIdText = File.ReadAllText("session.txt");
+                var userId = int.Parse(userIdText);
+                var user = context.Users.FirstOrDefault(u => u.Id == userId);
+                AppState.CurrentUser = user;
+                NavBar.Visibility = Visibility.Visible;
+
+                MainContent.Content = new HomePage();
+            }
+            else
+            {
+                MainContent.Content = new LoginPage();
+            }
 
             // Pots erstellen
             if (!context.Pots.Any())
@@ -44,11 +59,6 @@ namespace AppGlueckspot.UI
                 potService.AddPot("Yearly", 0, yearlyPayout, Runtime.Jahr);
 
             }
-
-
-
-            // Startseite anzeigen
-            MainContent.Content = new LoginPage();
         }
 
         private void NavHome_Click(object sender, RoutedEventArgs e)

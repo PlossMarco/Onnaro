@@ -3,6 +3,7 @@ using AppGlueckspot.Data;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.IO;
 
 namespace AppGlueckspot.UI.Views
 {
@@ -21,6 +22,8 @@ namespace AppGlueckspot.UI.Views
             if (user != null)
             {
                 AppState.CurrentUser = user;
+                var userId = user.Id.ToString();
+                File.WriteAllText("session.txt", userId);
                 var mainWindow = (MainWindow)Window.GetWindow(this);
                 mainWindow.LoginSuccessful();
             }
