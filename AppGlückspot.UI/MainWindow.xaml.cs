@@ -79,6 +79,7 @@ namespace AppGlueckspot.UI
 
         private void NavProfile_Click(object sender, RoutedEventArgs e)
         {
+            profilePage = new ProfilePage();
             MainContent.Content = profilePage;
         }
 

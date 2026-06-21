@@ -1,8 +1,11 @@
-﻿using System.Collections.Generic;
+﻿using AppGlückspot.Core;
+using AppGlueckspot.Core;
+using Microsoft.EntityFrameworkCore;
+using System.Collections.Generic;
+using System.ComponentModel;
 using System.ComponentModel.Design;
 using System.Linq;
-using AppGlückspot.Core;
-using AppGlueckspot.Core;
+using System.Xml.Linq;
 
 namespace AppGlueckspot.Data         
 {
@@ -62,6 +65,14 @@ namespace AppGlueckspot.Data
             var user = context.Users.FirstOrDefault(u => u.Id == userId);
             var regeln = new TicketRegeln();
             regeln.AdWatch(user);
+            context.SaveChanges();
+        }
+        public void ChangePassword(int userId, string password)
+        {
+            using var context = new AppDbContext();
+            var user = context.Users.FirstOrDefault(u => u.Id == userId);
+            string hash = BCrypt.Net.BCrypt.HashPassword(password);
+            user.Password = hash;
             context.SaveChanges();
         }
     }
