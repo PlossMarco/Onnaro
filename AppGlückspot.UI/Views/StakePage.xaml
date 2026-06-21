@@ -36,7 +36,7 @@
                                Margin="0,0,0,10"/>
 
                     <!-- Eingabefeld -->
-                    <TextBox x:Name="TxtStakeAmount" Text="0" FontSize="22" FontWeight="Bold"
+                    <TextBox x:Name="TxtStakeAmount" Text="0" FontSize="22" FontWeight="Bold" KeyDown="Stake_KeyDown"
                              Foreground="{StaticResource TextPrimary}" Background="Transparent"
                              BorderBrush="{StaticResource AccentGold}" BorderThickness="0,0,0,2"
                              HorizontalAlignment="Center" TextAlignment="Center" Width="120"

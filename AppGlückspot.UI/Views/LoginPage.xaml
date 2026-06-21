@@ -14,7 +14,7 @@
                  BorderBrush="{StaticResource TextSecondary}" BorderThickness="1"/>
 
         <TextBlock Text="Password" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
-        <PasswordBox x:Name="TxtPassword" FontSize="14" Padding="8" Margin="0,0,0,24"
+        <PasswordBox x:Name="TxtPassword" FontSize="14" Padding="8" Margin="0,0,0,24" KeyDown="Password_KeyDown"
                      Background="{StaticResource BgCard}" Foreground="{StaticResource TextPrimary}"
                      BorderBrush="{StaticResource TextSecondary}" BorderThickness="1"/>
 

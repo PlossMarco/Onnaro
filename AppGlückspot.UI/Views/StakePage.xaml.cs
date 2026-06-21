@@ -13,6 +13,7 @@ using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using System.Xml.Linq;
 
 namespace AppGlueckspot.UI.Views
 {
@@ -34,6 +35,14 @@ namespace AppGlueckspot.UI.Views
             TxtPotPrize.Text = $"€{pot.Prize:F2}";
             SliderStake.Maximum = (double)AppState.CurrentUser.Tickets;
             TxtMaxStake.Text = SliderStake.Maximum.ToString();
+        }
+        private void Stake_KeyDown(object sender, KeyEventArgs e)
+        {
+            bool befüllt = !string.IsNullOrWhiteSpace(TxtStakeAmount.Text);
+            if (e.Key == Key.Enter && befüllt)
+            {
+                SetStake_Click(sender, e);
+            }
         }
         private void Slider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {

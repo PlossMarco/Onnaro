@@ -1,6 +1,8 @@
-﻿using System.Windows;
-using System.Windows.Controls;
+﻿using AppGlueckspot.Core;
 using AppGlueckspot.Data;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
 
 namespace AppGlueckspot.UI.Views
 {
@@ -25,6 +27,14 @@ namespace AppGlueckspot.UI.Views
             else
             {
                 TxtStatus.Text = "Name oder Passwort falsch!";
+            }
+        }
+        private void Password_KeyDown(object sender, KeyEventArgs e)
+        {
+            bool befüllt = !string.IsNullOrWhiteSpace(TxtName.Text) && !string.IsNullOrWhiteSpace(TxtPassword.Password);
+            if (e.Key == Key.Enter && befüllt)
+            {
+                Login_Click(sender, e);
             }
         }
 
