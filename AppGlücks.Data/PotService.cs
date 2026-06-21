@@ -1,7 +1,9 @@
-﻿using AppGlueckspot.Core;
+﻿using AppGlückspot.Core;
+using AppGlueckspot.Core;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Xml.Linq;
 
 namespace AppGlueckspot.Data
 {
@@ -21,7 +23,14 @@ namespace AppGlueckspot.Data
             return context.Pots.ToList();
         }
 
-
+        public void UpdatePot(int potId, decimal newPrize, DateTime newPayout)
+        {
+            using var context = new AppDbContext();
+            var pot = context.Pots.FirstOrDefault(p => p.Id == potId);
+            pot.Prize = newPrize;
+            pot.Payout = newPayout;
+            context.SaveChanges();
+        }
 
     }
 }
