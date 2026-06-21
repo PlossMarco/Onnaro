@@ -47,5 +47,14 @@ namespace AppGlueckspot.UI.Views
             TxtStatus.Foreground = System.Windows.Media.Brushes.LimeGreen;
             TxtStatus.Text = "Passwort geändert!";
         }
+
+        private void Password_KeyDown(object sender, KeyEventArgs e)
+        {
+            bool befüllt = !string.IsNullOrWhiteSpace(TxtNewPassword.Password);
+            if (e.Key == Key.Enter && befüllt)
+            {
+                ChangePassword_Click(sender, e);
+            }
+        }
     }
 }

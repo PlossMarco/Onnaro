@@ -21,7 +21,7 @@
         <Border Background="{StaticResource BgCard}" CornerRadius="12" Padding="16" Margin="0,0,0,16">
             <StackPanel>
                 <TextBlock Text="Neues Passwort" Foreground="{StaticResource TextSecondary}" FontSize="12" Margin="0,0,0,4"/>
-                <PasswordBox x:Name="TxtNewPassword" FontSize="14" Padding="8"
+                <PasswordBox x:Name="TxtNewPassword" FontSize="14" Padding="8" KeyDown="Password_KeyDown"
                              Background="Transparent" Foreground="{StaticResource TextPrimary}"
                              BorderBrush="{StaticResource TextSecondary}" BorderThickness="0,0,0,2"/>
                 <Button Content="Passwort ändern" Click="ChangePassword_Click" Margin="0,12,0,0"
