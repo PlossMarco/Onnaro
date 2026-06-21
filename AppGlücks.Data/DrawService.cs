@@ -21,7 +21,14 @@ namespace AppGlueckspot.Data
             var draw = new Draw { PotId = potId, UserId = gewinner.UserId, Payout =  pot.Prize, Drawing = DateTime.Now };
             context.Draws.Add(draw);
             context.SaveChanges();
+
             return draw;
+        }
+        public List<Draw> LastDraws()
+        {
+            using var context = new AppDbContext();
+
+            return context.Draws.OrderByDescending(d => d.Drawing).Take(5).ToList();
         }
     }
 }

@@ -74,6 +74,7 @@ namespace AppGlueckspot.UI
 
         private void NavWinners_Click(object sender, RoutedEventArgs e)
         {
+            winnersPage = new WinnersPage();
             MainContent.Content = winnersPage;
         }
 
