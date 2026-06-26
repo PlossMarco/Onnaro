@@ -10,16 +10,16 @@
 
         <TextBlock Text="Username" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
         <TextBox x:Name="TxtName" FontSize="14" Padding="8" Margin="0,0,0,16"
-                 Background="{StaticResource BgCard}" Foreground="{StaticResource TextPrimary}"
+                 Background="{StaticResource BgCard}" Foreground="{StaticResource TextPrimary}" CaretBrush="{StaticResource TextPrimary}"
                  BorderBrush="{StaticResource TextSecondary}" BorderThickness="1"/>
 
         <TextBlock Text="Password" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
         <PasswordBox x:Name="TxtPassword" FontSize="14" Padding="8" Margin="0,0,0,0" KeyDown="Password_KeyDown"
-                     Background="{StaticResource BgCard}" Foreground="{StaticResource TextPrimary}"
+                     Background="{StaticResource BgCard}" Foreground="{StaticResource TextPrimary}" CaretBrush="{StaticResource TextPrimary}"
                      BorderBrush="{StaticResource TextSecondary}" BorderThickness="1"/>
 
         <TextBox x:Name="ReadablePassword" Visibility="Collapsed" FontSize="14" Padding="8" Margin="0,0,0,24"
-                 Background="{StaticResource BgCard}" Foreground="{StaticResource TextPrimary}"
+                 Background="{StaticResource BgCard}" Foreground="{StaticResource TextPrimary}" CaretBrush="{StaticResource TextPrimary}"
                  BorderBrush="{StaticResource TextSecondary}" BorderThickness="1"/>
         
 

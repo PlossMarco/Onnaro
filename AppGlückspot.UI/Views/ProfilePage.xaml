@@ -20,24 +20,62 @@
         <!-- Passwort ändern -->
         <Border Background="{StaticResource BgCard}" CornerRadius="12" Padding="16" Margin="0,0,0,16">
             <StackPanel>
+                <!-- Altes Passwort zur Bestätigung -->
+                <TextBlock Text="Altes Passwort" Foreground="{StaticResource TextSecondary}" FontSize="12" Margin="0,0,0,4"/>
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <PasswordBox x:Name="TxtConfirmOldPassword" Grid.Column="0" FontSize="14" Padding="8"
+                             Background="Transparent" Foreground="{StaticResource TextPrimary}" CaretBrush="{StaticResource TextPrimary}"
+                             BorderBrush="{StaticResource TextSecondary}" BorderThickness="0,0,0,2" KeyDown="Password_KeyDown"/>
+                <TextBox x:Name="ReadableConfirmOld" Grid.Column="0" Visibility="Collapsed" FontSize="14" Padding="8"
+                         Background="Transparent" Foreground="{StaticResource TextPrimary}" CaretBrush="{StaticResource TextPrimary}"
+                         BorderBrush="{StaticResource TextSecondary}" BorderThickness="0,0,0,2"/>
+                    
+                </Grid>
+                    <Button Content="👁 Altes Passwort anzeigen" Click="ToggleOldPassword_Click" Margin="0,0,0,8"
+                            Padding="8" FontSize="12" Cursor="Hand" BorderThickness="0"
+                            Background="Transparent" Foreground="{StaticResource TextSecondary}"/>
+
+                <!-- Neues Passwort -->
                 <TextBlock Text="Neues Passwort" Foreground="{StaticResource TextSecondary}" FontSize="12" Margin="0,0,0,4"/>
-                <PasswordBox x:Name="TxtNewPassword" FontSize="14" Padding="8" KeyDown="Password_KeyDown"
-                             Background="Transparent" Foreground="{StaticResource TextPrimary}"
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <PasswordBox x:Name="TxtNewPassword" Grid.Column="0" FontSize="14" Padding="8"
+                                 Background="Transparent" Foreground="{StaticResource TextPrimary}" CaretBrush="{StaticResource TextPrimary}"
+                                 BorderBrush="{StaticResource TextSecondary}" BorderThickness="0,0,0,2" KeyDown="Password_KeyDown"/>
+                    <TextBox x:Name="ReadablePassword" Grid.Column="0" Visibility="Collapsed" FontSize="14" Padding="8"
+                             Background="Transparent" Foreground="{StaticResource TextPrimary}" CaretBrush="{StaticResource TextPrimary}"
                              BorderBrush="{StaticResource TextSecondary}" BorderThickness="0,0,0,2"/>
-                
-                <TextBox x:Name="ReadablePassword" Visibility="Collapsed" FontSize="14" Padding="8" Margin="0,0,0,4"
-                         Background="{StaticResource BgCard}" Foreground="{StaticResource TextPrimary}"
-                         BorderBrush="{StaticResource TextSecondary}" BorderThickness="1"/>
+                </Grid>
 
+                <!-- Passwort bestätigen -->
+                <TextBlock Text="Passwort bestätigen" Foreground="{StaticResource TextSecondary}" FontSize="12" Margin="0,0,0,4"/>
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <PasswordBox x:Name="TxtConfirmPassword" Grid.Column="0" FontSize="14" Padding="8"
+                                 Background="Transparent" Foreground="{StaticResource TextPrimary}" CaretBrush="{StaticResource TextPrimary}"
+                                 BorderBrush="{StaticResource TextSecondary}" BorderThickness="0,0,0,2" KeyDown="Password_KeyDown"/>
+                    <TextBox x:Name="ReadableConfirm" Grid.Column="0" Visibility="Collapsed" FontSize="14" Padding="8"
+                             Background="Transparent" Foreground="{StaticResource TextPrimary}" CaretBrush="{StaticResource TextPrimary}"
+                             BorderBrush="{StaticResource TextSecondary}" BorderThickness="0,0,0,2"/>
+                </Grid>
 
-                <Button Content="👁" Click="TogglePassword_Click" Margin="0,0,0,8" Padding="10" FontSize="14"
-                         Background="{StaticResource AccentGold}" Foreground="#0D1117" FontWeight="Bold"
-                         Cursor="Hand" BorderThickness="0"/>
+                <Button Content="👁 Neue Passwörter anzeigen" Click="TogglePassword_Click" Margin="0,0,0,8"
+                        Padding="8" FontSize="12" Cursor="Hand" BorderThickness="0"
+                        Background="Transparent" Foreground="{StaticResource TextSecondary}"/>
 
-                <Button Content="Passwort ändern" Click="ChangePassword_Click" Margin="0,12,0,0"
+                <Button Content="Passwort ändern" Click="ChangePassword_Click" Margin="0,4,0,0"
                         Padding="10" FontSize="13" Cursor="Hand" BorderThickness="0"
                         Background="{StaticResource BgNav}" Foreground="{StaticResource TextPrimary}"/>
-                
             </StackPanel>
         </Border>
 
