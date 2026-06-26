@@ -48,6 +48,22 @@ namespace AppGlueckspot.UI.Views
             TxtStatus.Text = "Passwort geändert!";
         }
 
+        private void TogglePassword_Click(object sender, RoutedEventArgs e)
+        {
+            if (TxtNewPassword.Visibility == Visibility.Visible)
+            {
+                ReadablePassword.Text = TxtNewPassword.Password;
+                TxtNewPassword.Visibility = Visibility.Collapsed;
+                ReadablePassword.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                TxtNewPassword.Password = ReadablePassword.Text;
+                TxtNewPassword.Visibility = Visibility.Visible;
+                ReadablePassword.Visibility = Visibility.Collapsed;
+            }
+        }
+
         private void Password_KeyDown(object sender, KeyEventArgs e)
         {
             bool befüllt = !string.IsNullOrWhiteSpace(TxtNewPassword.Password);

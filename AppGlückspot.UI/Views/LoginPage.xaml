@@ -14,9 +14,18 @@
                  BorderBrush="{StaticResource TextSecondary}" BorderThickness="1"/>
 
         <TextBlock Text="Password" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
-        <PasswordBox x:Name="TxtPassword" FontSize="14" Padding="8" Margin="0,0,0,24" KeyDown="Password_KeyDown"
+        <PasswordBox x:Name="TxtPassword" FontSize="14" Padding="8" Margin="0,0,0,0" KeyDown="Password_KeyDown"
                      Background="{StaticResource BgCard}" Foreground="{StaticResource TextPrimary}"
                      BorderBrush="{StaticResource TextSecondary}" BorderThickness="1"/>
+
+        <TextBox x:Name="ReadablePassword" Visibility="Collapsed" FontSize="14" Padding="8" Margin="0,0,0,24"
+                 Background="{StaticResource BgCard}" Foreground="{StaticResource TextPrimary}"
+                 BorderBrush="{StaticResource TextSecondary}" BorderThickness="1"/>
+        
+
+        <Button Content="👁" Click="TogglePassword_Click" Margin="0,0,0,8" Padding="10" FontSize="14"
+                 Background="{StaticResource AccentGold}" Foreground="#0D1117" FontWeight="Bold"
+                 Cursor="Hand" BorderThickness="0"/>
 
         <Button Content="Login" Click="Login_Click" Margin="0,0,0,8" Padding="10" FontSize="14"
                 Background="{StaticResource AccentGold}" Foreground="#0D1117" FontWeight="Bold"

@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.IO;
+using AppGlückspot.Core;
 
 namespace AppGlueckspot.UI.Views
 {
@@ -16,8 +17,12 @@ namespace AppGlueckspot.UI.Views
 
         private void Login_Click(object sender, RoutedEventArgs e)
         {
+            var password = TxtPassword.Visibility == Visibility.Visible
+                ? TxtPassword.Password
+                : ReadablePassword.Text;
+
             var service = new UserService();
-            var user = service.Login(TxtName.Text, TxtPassword.Password);
+            var user = service.Login(TxtName.Text, password);
 
             if (user != null)
             {
@@ -34,30 +39,67 @@ namespace AppGlueckspot.UI.Views
         }
         private void Password_KeyDown(object sender, KeyEventArgs e)
         {
-            bool befüllt = !string.IsNullOrWhiteSpace(TxtName.Text) && !string.IsNullOrWhiteSpace(TxtPassword.Password);
+            var password = TxtPassword.Visibility == Visibility.Visible
+                ? TxtPassword.Password
+                : ReadablePassword.Text;
+            bool befüllt = !string.IsNullOrWhiteSpace(TxtName.Text) && !string.IsNullOrWhiteSpace(password);
             if (e.Key == Key.Enter && befüllt)
             {
                 Login_Click(sender, e);
             }
         }
 
+        private void TogglePassword_Click(object sender, RoutedEventArgs e)
+        {
+            if (TxtPassword.Visibility == Visibility.Visible)
+            {
+                ReadablePassword.Text = TxtPassword.Password;
+                TxtPassword.Visibility = Visibility.Collapsed;
+                ReadablePassword.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                TxtPassword.Password = ReadablePassword.Text;
+                TxtPassword.Visibility = Visibility.Visible;
+                ReadablePassword.Visibility = Visibility.Collapsed;
+            }
+        }
+
         private void Register_Click(object sender, RoutedEventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(TxtName.Text) || TxtPassword.Password.Length < 3)
+            var password = TxtPassword.Visibility == Visibility.Visible
+                ? TxtPassword.Password
+                : ReadablePassword.Text;
+            if (string.IsNullOrWhiteSpace(TxtName.Text))
             {
                 TxtStatus.Foreground = System.Windows.Media.Brushes.Tomato;
-                TxtStatus.Text = "Name darf nicht leer sein, Passwort mind. 3 Zeichen.";
+                ShakeControl(TxtStatus);
+                return;
+            }
+
+            var regeln = new PasswortRegeln();
+            var valid = regeln.PasswordValidation(password);
+            if (valid != null)
+            {
+                TxtStatus.Foreground = System.Windows.Media.Brushes.Tomato;
+                TxtStatus.Text = valid;
                 ShakeControl(TxtStatus);
                 return;
             }
 
             var service = new UserService();
-            bool erfolg = service.Register(TxtName.Text, TxtPassword.Password);
+            bool erfolg = service.Register(TxtName.Text, password);
 
             if (erfolg)
             {
                 TxtStatus.Foreground = System.Windows.Media.Brushes.LimeGreen;
                 TxtStatus.Text = "Registrierung erfolgreich! Jetzt einloggen.";
+                var user = service.Login(TxtName.Text, password);
+                AppState.CurrentUser = user;
+                var userId = user.Id.ToString();
+                File.WriteAllText("session.txt", userId);
+                var mainWindow = (MainWindow)Window.GetWindow(this);
+                mainWindow.LoginSuccessful();
             }
             else
             {

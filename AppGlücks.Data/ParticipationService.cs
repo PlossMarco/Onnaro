@@ -1,5 +1,6 @@
 ﻿using AppGlückspot.Core;
 using AppGlueckspot.Core;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Reflection.Metadata.Ecma335;
@@ -35,5 +36,10 @@ namespace AppGlueckspot.Data
             }
             return erfolg;
         }
-    }
+        public List<Participation> ParticipationsOfUser(int userId)
+        {
+            using var context = new AppDbContext();
+            return context.Participations.Where(p => p.UserId == userId).ToList();
+        }
+}
 }

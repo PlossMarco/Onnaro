@@ -69,6 +69,7 @@ namespace AppGlueckspot.UI
 
         private void NavTickets_Click(object sender, RoutedEventArgs e)
         {
+            ticketsPage = new MyTicketsPage();
             MainContent.Content = ticketsPage;
         }
 
