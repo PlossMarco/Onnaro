@@ -57,7 +57,7 @@ namespace AppGlueckspot.UI.Views
                 TxtPassword.Visibility = Visibility.Collapsed;
                 ReadablePassword.Visibility = Visibility.Visible;
             }
-            else
+            else  
             {
                 TxtPassword.Password = ReadablePassword.Text;
                 TxtPassword.Visibility = Visibility.Visible;

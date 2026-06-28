@@ -103,6 +103,12 @@ namespace AppGluecks.Data.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("ResetCode")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("ResetCodeExpiry")
+                        .HasColumnType("TEXT");
+
                     b.Property<decimal>("Tickets")
                         .HasColumnType("TEXT");
 
