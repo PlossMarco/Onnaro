@@ -20,22 +20,19 @@ namespace AppGlueckspot.Data
             return user;
         }
 
-        public bool Register(string name, string password)
+        public bool Register(string name, string email, string password)
         {
             using var context = new AppDbContext();
 
-            var user = context.Users.FirstOrDefault(u => u.Name == name);
+            var user = context.Users.FirstOrDefault(u => u.Name == name || u.Email == email);
             if (user != null)
-
                 return false;
 
-            
             string hash = BCrypt.Net.BCrypt.HashPassword(password);
-            var newUser = new User { Name = name, Password = hash };
+            var newUser = new User { Name = name, Email = email, Password = hash };
             context.Users.Add(newUser);
             context.SaveChanges();
             return true;
-            
         }
 
         public User Login(string name, string password)
@@ -74,6 +71,54 @@ namespace AppGlueckspot.Data
             string hash = BCrypt.Net.BCrypt.HashPassword(password);
             user.Password = hash;
             context.SaveChanges();
+        }
+
+        public string? GenerateResetCode(string email)
+        {
+            using var context = new AppDbContext();
+            var user = context.Users.FirstOrDefault(u => u.Email == email);
+            if (user == null)
+                return null;
+
+            string code = Guid.NewGuid().ToString().Substring(0, 8).ToUpper();
+            user.ResetCode = code;
+            user.ResetCodeExpiry = DateTime.Now.AddHours(1);
+            context.SaveChanges();
+            return code;
+        }
+
+        public bool ValidateResetCode(string email, string code)
+        {
+            using var context = new AppDbContext();
+            var user = context.Users.FirstOrDefault(u => u.Email == email);
+            if (user == null)
+                return false;
+
+            if (user.ResetCode != code)
+                return false;
+
+            if (user.ResetCodeExpiry == null || user.ResetCodeExpiry < DateTime.Now)
+                return false;
+
+            return true;
+        }
+
+        public bool ResetPassword(string email, string code, string newPassword)
+        {
+            if (!ValidateResetCode(email, code))
+                return false;
+
+            using var context = new AppDbContext();
+            var user = context.Users.FirstOrDefault(u => u.Email == email);
+            if (user == null)
+                return false;
+
+            string hash = BCrypt.Net.BCrypt.HashPassword(newPassword);
+            user.Password = hash;
+            user.ResetCode = null;
+            user.ResetCodeExpiry = null;
+            context.SaveChanges();
+            return true;
         }
     }
 }

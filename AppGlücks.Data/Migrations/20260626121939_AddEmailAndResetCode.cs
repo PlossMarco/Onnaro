@@ -12,6 +12,13 @@ namespace AppGluecks.Data.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.AddColumn<string>(
+                name: "Email",
+                table: "Users",
+                type: "TEXT",
+                nullable: false,
+                defaultValue: "");
+
+            migrationBuilder.AddColumn<string>(
                 name: "ResetCode",
                 table: "Users",
                 type: "TEXT",
@@ -27,6 +34,10 @@ namespace AppGluecks.Data.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropColumn(
+                name: "Email",
+                table: "Users");
+
             migrationBuilder.DropColumn(
                 name: "ResetCode",
                 table: "Users");

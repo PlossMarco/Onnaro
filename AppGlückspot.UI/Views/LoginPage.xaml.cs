@@ -73,6 +73,23 @@ namespace AppGlueckspot.UI.Views
             if (string.IsNullOrWhiteSpace(TxtName.Text))
             {
                 TxtStatus.Foreground = System.Windows.Media.Brushes.Tomato;
+                TxtStatus.Text = "Benutzername erforderlich!";
+                ShakeControl(TxtStatus);
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(TxtEmail.Text))
+            {
+                TxtStatus.Foreground = System.Windows.Media.Brushes.Tomato;
+                TxtStatus.Text = "Email erforderlich!";
+                ShakeControl(TxtStatus);
+                return;
+            }
+
+            if (!TxtEmail.Text.Contains("@"))
+            {
+                TxtStatus.Foreground = System.Windows.Media.Brushes.Tomato;
+                TxtStatus.Text = "Gültige Email erforderlich!";
                 ShakeControl(TxtStatus);
                 return;
             }
@@ -88,7 +105,7 @@ namespace AppGlueckspot.UI.Views
             }
 
             var service = new UserService();
-            bool erfolg = service.Register(TxtName.Text, password);
+            bool erfolg = service.Register(TxtName.Text, TxtEmail.Text, password);
 
             if (erfolg)
             {
@@ -104,9 +121,16 @@ namespace AppGlueckspot.UI.Views
             else
             {
                 TxtStatus.Foreground = System.Windows.Media.Brushes.Tomato;
-                TxtStatus.Text = "Name bereits vergeben!";
+                TxtStatus.Text = "Name oder Email bereits vergeben!";
                 ShakeControl(TxtStatus);
             }
+        }
+
+        private void ForgotPassword_Click(object sender, RoutedEventArgs e)
+        {
+            var passwordReset = new PasswordResetPage();
+            var mainWindow = (MainWindow)Window.GetWindow(this);
+            mainWindow.MainContent.Content = passwordReset;
         }
         private void ShakeControl(FrameworkElement element)
         {
