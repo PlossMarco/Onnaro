@@ -4,6 +4,6 @@ namespace AppGlueckspot.UI
 {
     public static class AppState
     {
-        public static User CurrentUser { get; set; }
+        public static User? CurrentUser { get; set; }
     }
 }
