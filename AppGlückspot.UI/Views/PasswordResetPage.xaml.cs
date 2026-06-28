@@ -1,5 +1,6 @@
 using AppGlueckspot.Core;
 using AppGlueckspot.Data;
+using AppGlückspot.Core;
 using System.Windows;
 using System.Windows.Controls;
 
