@@ -12,10 +12,10 @@ namespace AppGlueckspot.UI
     public partial class MainWindow : Window
     {
         // Die vier Screens als Felder — werden einmal erzeugt und wiederverwendet
-        private HomePage homePage;
-        private MyTicketsPage ticketsPage;
-        private WinnersPage winnersPage;
-        private ProfilePage profilePage;
+        private HomePage? homePage;
+        private MyTicketsPage? ticketsPage;
+        private WinnersPage? winnersPage;
+        private ProfilePage? profilePage;
 
         public MainWindow()
         {
