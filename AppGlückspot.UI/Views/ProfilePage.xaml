@@ -2,7 +2,8 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Background="Transparent">
-    <StackPanel Margin="16" HorizontalAlignment="Center" MaxWidth="350">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="16" HorizontalAlignment="Center" MaxWidth="350">
 
         <TextBlock Text="👤 Profil" FontSize="28" FontWeight="Bold"
                    Foreground="{StaticResource AccentGold}"
@@ -88,5 +89,6 @@
                 Background="Tomato" Foreground="White" FontWeight="Bold"
                 Cursor="Hand" BorderThickness="0"/>
 
-    </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>
