@@ -50,6 +50,21 @@ namespace AppGlueckspot.Data
             return null;
         }
 
+        public User LoginByNameOrEmail(string nameOrEmail, string password)
+        {
+            using var context = new AppDbContext();
+            var user = context.Users.FirstOrDefault(u => u.Name == nameOrEmail || u.Email == nameOrEmail);
+            if (user == null)
+                return null;
+
+            bool korrekt = BCrypt.Net.BCrypt.Verify(password, user.Password);
+
+            if (korrekt)
+                return user;
+
+            return null;
+        }
+
         public List<User> GetAllUsers()
         {
             using var context = new AppDbContext();

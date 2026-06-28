@@ -5,18 +5,29 @@
     <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="280">
 
         <TextBlock Text="🏆 APP GLÜCKSPOT" FontSize="28" FontWeight="Bold"
-                   Foreground="{StaticResource AccentGold}" 
+                   Foreground="{StaticResource AccentGold}"
                    HorizontalAlignment="Center" Margin="0,0,0,30"/>
 
-        <TextBlock Text="Username" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
-        <TextBox x:Name="TxtName" FontSize="14" Padding="8" Margin="0,0,0,16"
-                 Background="{StaticResource BgCard}" Foreground="{StaticResource TextPrimary}" CaretBrush="{StaticResource TextPrimary}"
-                 BorderBrush="{StaticResource TextSecondary}" BorderThickness="1"/>
+        <!-- LOGIN MODE -->
+        <StackPanel x:Name="LoginPanel">
+            <TextBlock Text="Benutzername / Email" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
+            <TextBox x:Name="TxtNameOrEmail" FontSize="14" Padding="8" Margin="0,0,0,16"
+                     Background="{StaticResource BgCard}" Foreground="{StaticResource TextPrimary}" CaretBrush="{StaticResource TextPrimary}"
+                     BorderBrush="{StaticResource TextSecondary}" BorderThickness="1"/>
+        </StackPanel>
 
-        <TextBlock Text="Email" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
-        <TextBox x:Name="TxtEmail" FontSize="14" Padding="8" Margin="0,0,0,16"
-                 Background="{StaticResource BgCard}" Foreground="{StaticResource TextPrimary}" CaretBrush="{StaticResource TextPrimary}"
-                 BorderBrush="{StaticResource TextSecondary}" BorderThickness="1"/>
+        <!-- REGISTER MODE -->
+        <StackPanel x:Name="RegisterPanel" Visibility="Collapsed">
+            <TextBlock Text="Benutzername" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
+            <TextBox x:Name="TxtRegisterName" FontSize="14" Padding="8" Margin="0,0,0,16"
+                     Background="{StaticResource BgCard}" Foreground="{StaticResource TextPrimary}" CaretBrush="{StaticResource TextPrimary}"
+                     BorderBrush="{StaticResource TextSecondary}" BorderThickness="1"/>
+
+            <TextBlock Text="Email" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
+            <TextBox x:Name="TxtRegisterEmail" FontSize="14" Padding="8" Margin="0,0,0,16"
+                     Background="{StaticResource BgCard}" Foreground="{StaticResource TextPrimary}" CaretBrush="{StaticResource TextPrimary}"
+                     BorderBrush="{StaticResource TextSecondary}" BorderThickness="1"/>
+        </StackPanel>
 
         <TextBlock Text="Password" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
         <PasswordBox x:Name="TxtPassword" FontSize="14" Padding="8" Margin="0,0,0,0" KeyDown="Password_KeyDown"
@@ -32,15 +43,29 @@
                  Background="{StaticResource AccentGold}" Foreground="#0D1117" FontWeight="Bold"
                  Cursor="Hand" BorderThickness="0"/>
 
-        <Button Content="Login" Click="Login_Click" Margin="0,0,0,8" Padding="10" FontSize="14"
-                Background="{StaticResource AccentGold}" Foreground="#0D1117" FontWeight="Bold"
-                Cursor="Hand" BorderThickness="0"/>
+        <!-- LOGIN MODE BUTTONS -->
+        <StackPanel x:Name="LoginButtonPanel">
+            <Button Content="Login" Click="Login_Click" Margin="0,0,0,8" Padding="10" FontSize="14"
+                    Background="{StaticResource AccentGold}" Foreground="#0D1117" FontWeight="Bold"
+                    Cursor="Hand" BorderThickness="0"/>
 
-        <Button Content="Registrieren" Click="Register_Click" Padding="10" FontSize="14"
-                Background="{StaticResource BgCard}" Foreground="{StaticResource TextPrimary}"
-                Cursor="Hand" BorderThickness="0" Margin="0,0,0,8"/>
+            <Button Content="Registrieren" Click="ShowRegister_Click" Padding="10" FontSize="14"
+                    Background="{StaticResource BgCard}" Foreground="{StaticResource TextPrimary}"
+                    Cursor="Hand" BorderThickness="0" Margin="0,0,0,8"/>
+        </StackPanel>
 
-        <Button Content="🔑 Passwort vergessen?" Click="ForgotPassword_Click" Padding="10" FontSize="12"
+        <!-- REGISTER MODE BUTTONS -->
+        <StackPanel x:Name="RegisterButtonPanel" Visibility="Collapsed">
+            <Button Content="Registrieren" Click="Register_Click" Margin="0,0,0,8" Padding="10" FontSize="14"
+                    Background="{StaticResource AccentGold}" Foreground="#0D1117" FontWeight="Bold"
+                    Cursor="Hand" BorderThickness="0"/>
+
+            <Button Content="← Zurück zum Login" Click="ShowLogin_Click" Padding="10" FontSize="14"
+                    Background="{StaticResource BgCard}" Foreground="{StaticResource TextPrimary}"
+                    Cursor="Hand" BorderThickness="0" Margin="0,0,0,8"/>
+        </StackPanel>
+
+        <Button x:Name="ForgotPasswordBtn" Content="🔑 Passwort vergessen?" Click="ForgotPassword_Click" Padding="10" FontSize="12"
                 Background="Transparent" Foreground="{StaticResource AccentGold}"
                 Cursor="Hand" BorderThickness="0"/>
 

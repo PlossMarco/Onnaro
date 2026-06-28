@@ -1,4 +1,4 @@
-﻿using AppGlueckspot.Core;
+using AppGlueckspot.Core;
 using AppGlueckspot.Data;
 using System.Windows;
 using System.Windows.Controls;
@@ -22,7 +22,7 @@ namespace AppGlueckspot.UI.Views
                 : ReadablePassword.Text;
 
             var service = new UserService();
-            var user = service.Login(TxtName.Text, password);
+            var user = service.LoginByNameOrEmail(TxtNameOrEmail.Text, password);
 
             if (user != null)
             {
@@ -34,15 +34,16 @@ namespace AppGlueckspot.UI.Views
             }
             else
             {
-                TxtStatus.Text = "Name oder Passwort falsch!";
+                TxtStatus.Text = "Benutzername/Email oder Passwort falsch!";
             }
         }
+
         private void Password_KeyDown(object sender, KeyEventArgs e)
         {
             var password = TxtPassword.Visibility == Visibility.Visible
                 ? TxtPassword.Password
                 : ReadablePassword.Text;
-            bool befüllt = !string.IsNullOrWhiteSpace(TxtName.Text) && !string.IsNullOrWhiteSpace(password);
+            bool befüllt = !string.IsNullOrWhiteSpace(TxtNameOrEmail.Text) && !string.IsNullOrWhiteSpace(password);
             if (e.Key == Key.Enter && befüllt)
             {
                 Login_Click(sender, e);
@@ -57,7 +58,7 @@ namespace AppGlueckspot.UI.Views
                 TxtPassword.Visibility = Visibility.Collapsed;
                 ReadablePassword.Visibility = Visibility.Visible;
             }
-            else  
+            else
             {
                 TxtPassword.Password = ReadablePassword.Text;
                 TxtPassword.Visibility = Visibility.Visible;
@@ -65,12 +66,39 @@ namespace AppGlueckspot.UI.Views
             }
         }
 
+        private void ShowRegister_Click(object sender, RoutedEventArgs e)
+        {
+            LoginPanel.Visibility = Visibility.Collapsed;
+            LoginButtonPanel.Visibility = Visibility.Collapsed;
+            ForgotPasswordBtn.Visibility = Visibility.Collapsed;
+
+            RegisterPanel.Visibility = Visibility.Visible;
+            RegisterButtonPanel.Visibility = Visibility.Visible;
+
+            TxtStatus.Text = "";
+        }
+
+        private void ShowLogin_Click(object sender, RoutedEventArgs e)
+        {
+            RegisterPanel.Visibility = Visibility.Collapsed;
+            RegisterButtonPanel.Visibility = Visibility.Collapsed;
+
+            LoginPanel.Visibility = Visibility.Visible;
+            LoginButtonPanel.Visibility = Visibility.Visible;
+            ForgotPasswordBtn.Visibility = Visibility.Visible;
+
+            TxtStatus.Text = "";
+            TxtRegisterName.Text = "";
+            TxtRegisterEmail.Text = "";
+        }
+
         private void Register_Click(object sender, RoutedEventArgs e)
         {
             var password = TxtPassword.Visibility == Visibility.Visible
                 ? TxtPassword.Password
                 : ReadablePassword.Text;
-            if (string.IsNullOrWhiteSpace(TxtName.Text))
+
+            if (string.IsNullOrWhiteSpace(TxtRegisterName.Text))
             {
                 TxtStatus.Foreground = System.Windows.Media.Brushes.Tomato;
                 TxtStatus.Text = "Benutzername erforderlich!";
@@ -78,7 +106,7 @@ namespace AppGlueckspot.UI.Views
                 return;
             }
 
-            if (string.IsNullOrWhiteSpace(TxtEmail.Text))
+            if (string.IsNullOrWhiteSpace(TxtRegisterEmail.Text))
             {
                 TxtStatus.Foreground = System.Windows.Media.Brushes.Tomato;
                 TxtStatus.Text = "Email erforderlich!";
@@ -86,7 +114,7 @@ namespace AppGlueckspot.UI.Views
                 return;
             }
 
-            if (!TxtEmail.Text.Contains("@"))
+            if (!TxtRegisterEmail.Text.Contains("@"))
             {
                 TxtStatus.Foreground = System.Windows.Media.Brushes.Tomato;
                 TxtStatus.Text = "Gültige Email erforderlich!";
@@ -105,13 +133,13 @@ namespace AppGlueckspot.UI.Views
             }
 
             var service = new UserService();
-            bool erfolg = service.Register(TxtName.Text, TxtEmail.Text, password);
+            bool erfolg = service.Register(TxtRegisterName.Text, TxtRegisterEmail.Text, password);
 
             if (erfolg)
             {
                 TxtStatus.Foreground = System.Windows.Media.Brushes.LimeGreen;
                 TxtStatus.Text = "Registrierung erfolgreich! Jetzt einloggen.";
-                var user = service.Login(TxtName.Text, password);
+                var user = service.LoginByNameOrEmail(TxtRegisterName.Text, password);
                 AppState.CurrentUser = user;
                 var userId = user.Id.ToString();
                 File.WriteAllText("session.txt", userId);
@@ -121,7 +149,7 @@ namespace AppGlueckspot.UI.Views
             else
             {
                 TxtStatus.Foreground = System.Windows.Media.Brushes.Tomato;
-                TxtStatus.Text = "Name oder Email bereits vergeben!";
+                TxtStatus.Text = "Benutzername oder Email bereits vergeben!";
                 ShakeControl(TxtStatus);
             }
         }
@@ -132,6 +160,7 @@ namespace AppGlueckspot.UI.Views
             var mainWindow = (MainWindow)Window.GetWindow(this);
             mainWindow.MainContent.Content = passwordReset;
         }
+
         private void ShakeControl(FrameworkElement element)
         {
             var animation = new System.Windows.Media.Animation.DoubleAnimation
