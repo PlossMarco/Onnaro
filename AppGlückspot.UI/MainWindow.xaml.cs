@@ -12,16 +12,20 @@ namespace AppGlueckspot.UI
     public partial class MainWindow : Window
     {
         // Die vier Screens als Felder — werden einmal erzeugt und wiederverwendet
-        private HomePage homePage = new HomePage();
-        private MyTicketsPage ticketsPage = new MyTicketsPage();
-        private WinnersPage winnersPage = new WinnersPage();
-        private ProfilePage profilePage = new ProfilePage();
+        private HomePage homePage;
+        private MyTicketsPage ticketsPage;
+        private WinnersPage winnersPage;
+        private ProfilePage profilePage;
 
         public MainWindow()
         {
             InitializeComponent();
             using var context = new AppDbContext();
             context.Database.Migrate();
+            homePage = new HomePage();
+            ticketsPage = new MyTicketsPage();
+            winnersPage = new WinnersPage();
+            profilePage = new ProfilePage();
             if (File.Exists("session.txt"))
             {
                 var userIdText = File.ReadAllText("session.txt");
