@@ -59,22 +59,37 @@ namespace AppGlueckspot.UI.Views
         {
             var user = AppState.CurrentUser;
             var stake = (decimal)SliderStake.Value;
+
+            if (stake <= 0)
+            {
+                TxtStatus.Foreground = System.Windows.Media.Brushes.Tomato;
+                TxtStatus.Text = "Mindestens 1 Ticket erforderlich!";
+                return;
+            }
+
+            if (stake > user.Tickets)
+            {
+                TxtStatus.Foreground = System.Windows.Media.Brushes.Tomato;
+                TxtStatus.Text = "Du hast nicht genug Tickets!";
+                return;
+            }
+
             var erfolg = new ParticipationService().AddParticipation(user.Id, pot.Id, stake);
 
             if (erfolg)
             {
-                TxtStatus.Text = $"Erfolreich {stake} Tickets auf den {pot.Name} gesetzt!";
+                TxtStatus.Foreground = System.Windows.Media.Brushes.LimeGreen;
+                TxtStatus.Text = $"Erfolreich {stake} Tickets gesetzt!";
                 AppState.CurrentUser.Tickets -= stake;
                 TxtAvailableTickets.Text = AppState.CurrentUser.Tickets.ToString();
+                SliderStake.Value = 0;
                 SliderStake.Maximum = (double)AppState.CurrentUser.Tickets;
-                pot.Prize += stake;
-                TxtPotPrize.Text = $"€{pot.Prize:F2}";
             }
-            else 
+            else
             {
-                TxtStatus.Text = "Es gab leider ein Fehler beim setzen.";
+                TxtStatus.Foreground = System.Windows.Media.Brushes.Tomato;
+                TxtStatus.Text = "Fehler beim Setzen des Einsatzes.";
             }
-
         }
 
 

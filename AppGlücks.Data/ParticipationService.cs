@@ -17,24 +17,31 @@ namespace AppGlueckspot.Data
             var user = context.Users.FirstOrDefault(u => u.Id == userId);
             var pot = context.Pots.FirstOrDefault(p => p.Id == potId);
 
-            var regeln = new StakeRegeln();
-            var erfolg = regeln.AddStake(user, pot, einsatz);
+            if (user == null || pot == null)
+                return false;
 
-            if (erfolg)
+            if (einsatz <= 0)
+                return false;
+
+            if (einsatz > user.Tickets)
+                return false;
+
+            user.Tickets -= einsatz;
+            pot.Prize += einsatz;
+
+            var bestehend = context.Participations.FirstOrDefault(p => p.UserId == userId && p.PotId == potId);
+            if (bestehend != null)
             {
-                var bestehend = context.Participations.FirstOrDefault(p => p.UserId == userId && p.PotId == potId);
-                if (bestehend != null)
-                {
-                    bestehend.Stake += einsatz;
-                }
-                else
-                {
-                var participation = new Participation { UserId = userId, PotId = potId, Stake = einsatz } ;
-                context.Participations.Add(participation);
-                }
-            context.SaveChanges();
+                bestehend.Stake += einsatz;
             }
-            return erfolg;
+            else
+            {
+                var participation = new Participation { UserId = userId, PotId = potId, Stake = einsatz };
+                context.Participations.Add(participation);
+            }
+
+            context.SaveChanges();
+            return true;
         }
         public List<Participation> ParticipationsOfUser(int userId)
         {
