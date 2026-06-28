@@ -22,10 +22,7 @@ namespace AppGlueckspot.UI
             InitializeComponent();
             using var context = new AppDbContext();
             context.Database.Migrate();
-            homePage = new HomePage();
-            ticketsPage = new MyTicketsPage();
-            winnersPage = new WinnersPage();
-            profilePage = new ProfilePage();
+
             if (File.Exists("session.txt"))
             {
                 var userIdText = File.ReadAllText("session.txt");
@@ -34,7 +31,11 @@ namespace AppGlueckspot.UI
                 AppState.CurrentUser = user;
                 NavBar.Visibility = Visibility.Visible;
 
-                MainContent.Content = new HomePage();
+                homePage = new HomePage();
+                ticketsPage = new MyTicketsPage();
+                winnersPage = new WinnersPage();
+                profilePage = new ProfilePage();
+                MainContent.Content = homePage;
             }
             else
             {
@@ -92,6 +93,9 @@ namespace AppGlueckspot.UI
         public void LoginSuccessful()
         {
             homePage = new HomePage();
+            ticketsPage = new MyTicketsPage();
+            winnersPage = new WinnersPage();
+            profilePage = new ProfilePage();
             NavBar.Visibility = Visibility.Visible;
             MainContent.Content = homePage;
         }
