@@ -11,14 +11,6 @@ namespace AppGluecks.Data.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AddColumn<string>(
-                name: "Email",
-                table: "Users",
-                type: "TEXT",
-                maxLength: 255,
-                nullable: false,
-                defaultValue: "");
-
             migrationBuilder.CreateTable(
                 name: "AuditLogs",
                 columns: table => new
@@ -42,10 +34,6 @@ namespace AppGluecks.Data.Migrations
         {
             migrationBuilder.DropTable(
                 name: "AuditLogs");
-
-            migrationBuilder.DropColumn(
-                name: "Email",
-                table: "Users");
         }
     }
 }
