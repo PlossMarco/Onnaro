@@ -38,5 +38,19 @@ namespace AppGlueckspot.Core
 
         /// <summary>Ablaufzeit für Reset-Code (1 Stunde nach Generierung)</summary>
         public DateTime? ResetCodeExpiry { get; set; }
+
+        /// <summary>Anzahl aufeinanderfolgender Login-Tage (für Login-Bonus)</summary>
+        [Range(0, 365)]
+        public int ConsecutiveLoginDays { get; set; } = 0;
+
+        /// <summary>Letztes Login-Datum (um 7-Tage-Streak zu tracken)</summary>
+        public DateTime? LastLoginDate { get; set; }
+
+        /// <summary>Video-Stacking-Zähler (1-5, dann reset) für exponentielle Tickets</summary>
+        [Range(0, 5)]
+        public int VideoStreakCount { get; set; } = 0;
+
+        /// <summary>Letztes Video-Watch-Datum (um Stacking-Zähler zu resetten wenn neuer Tag)</summary>
+        public DateTime? LastVideoWatchDate { get; set; }
     }
 }

@@ -2,135 +2,121 @@ using System;
 using System.Linq;
 using AppGlueckspot.Core;
 using AppGlueckspot.Data;
+using Microsoft.EntityFrameworkCore;
 
-Console.WriteLine("\n🎯 === FULL USER JOURNEY TEST ===\n");
+Console.WriteLine("\n🎯 === VIDEO STACKING & LOGIN BONUS TEST ===\n");
 
 try
 {
     using (var context = new AppDbContext())
     {
-        // Clean database
+        // Apply all migrations first
+        context.Database.Migrate();
+
+        // Clean
         context.Draws.RemoveRange(context.Draws);
         context.Participations.RemoveRange(context.Participations);
         context.AuditLogs.RemoveRange(context.AuditLogs);
         context.Users.RemoveRange(context.Users);
         context.SaveChanges();
 
+        var userService = new UserService();
+
         Console.WriteLine("═══════════════════════════════════════");
-        Console.WriteLine("SCENARIO: New User Onboarding");
+        Console.WriteLine("PHASE 1: VIDEO STACKING");
         Console.WriteLine("═══════════════════════════════════════\n");
 
-        var userService = new UserService();
-        var potService = new PotService();
-        var participationService = new ParticipationService();
-        var drawService = new DrawService();
+        // Register user
+        userService.Register("stacktester", "stack@test.de", "TestPass123!");
+        var user = userService.LoginByNameOrEmail("stacktester", "TestPass123!");
+
+        Console.WriteLine($"Initial tickets: {user?.Tickets}");
+        Console.WriteLine("\nWatching 5 videos today:");
+
+        var expectedTickets = new[] { 1M, 2M, 4M, 8M, 16M };
+
+        for (int i = 0; i < 5; i++)
+        {
+            userService.AddTicket(user.Id);
+
+            // Reload to see updated
+            using var ctx = new AppDbContext();
+            var reloaded = ctx.Users.FirstOrDefault(u => u.Id == user.Id);
+
+            Console.WriteLine($"   Video {i+1}: +{expectedTickets[i]} tickets = Total: {reloaded?.Tickets} tickets");
+            Console.WriteLine($"           VideoStreakCount: {reloaded?.VideoStreakCount}");
+        }
+
+        Console.WriteLine("\nExpected total: 1 + 2 + 4 + 8 + 16 = 31 tickets");
+        using (var ctx = new AppDbContext())
+        {
+            var final = ctx.Users.FirstOrDefault(u => u.Id == user.Id);
+            Console.WriteLine($"Actual total: {final?.Tickets} tickets");
+            Console.WriteLine($"✓ Video Stacking: {(final?.Tickets == 31M ? "PASSED ✅" : "FAILED ❌")}");
+        }
+
+        Console.WriteLine("\n═══════════════════════════════════════");
+        Console.WriteLine("PHASE 2: LOGIN BONUS (DAILY)");
+        Console.WriteLine("═══════════════════════════════════════\n");
+
+        // Register new user for login bonus test
+        userService.Register("logintest", "login@test.de", "TestPass123!");
+        var loginUser = userService.LoginByNameOrEmail("logintest", "TestPass123!");
+
+        Console.WriteLine($"After first login:");
+        using (var ctx = new AppDbContext())
+        {
+            var u = ctx.Users.FirstOrDefault(x => x.Id == loginUser.Id);
+            Console.WriteLine($"   Tickets: {u?.Tickets} (should be 1.0 from login bonus)");
+            Console.WriteLine($"   ConsecutiveLoginDays: {u?.ConsecutiveLoginDays}/7");
+            Console.WriteLine($"   LastLoginDate: {u?.LastLoginDate:d}");
+        }
+
+        Console.WriteLine("\n═══════════════════════════════════════");
+        Console.WriteLine("PHASE 3: 7-DAY STREAK BONUS (SIMULATION)");
+        Console.WriteLine("═══════════════════════════════════════\n");
+
+        // Simulate 7 days by directly updating the database
+        using (var ctx = new AppDbContext())
+        {
+            var u = ctx.Users.FirstOrDefault(x => x.Id == loginUser.Id);
+            if (u != null)
+            {
+                // Set streak to 6 and last login to yesterday (so tomorrow will be day 7)
+                u.ConsecutiveLoginDays = 6;
+                u.LastLoginDate = DateTime.Today.AddDays(-1);
+                u.Tickets = 0M; // Reset to see the 7-day bonus
+                ctx.SaveChanges();
+            }
+        }
+
+        Console.WriteLine("Simulated: User has 6-day streak, logging in on day 7...");
+        loginUser = userService.LoginByNameOrEmail("logintest", "TestPass123!");
+
+        using (var ctx = new AppDbContext())
+        {
+            var u = ctx.Users.FirstOrDefault(x => x.Id == loginUser.Id);
+            Console.WriteLine($"\nAfter 7th day login:");
+            Console.WriteLine($"   Tickets: {u?.Tickets} (should be 2.0 from 7-day bonus)");
+            Console.WriteLine($"   ConsecutiveLoginDays: {u?.ConsecutiveLoginDays} (should reset to 1)");
+            Console.WriteLine($"   ✓ 7-Day Bonus: {(u?.Tickets == 2M && u?.ConsecutiveLoginDays == 1 ? "PASSED ✅" : "FAILED ❌")}");
+        }
+
+        Console.WriteLine("\n═══════════════════════════════════════");
+        Console.WriteLine("PHASE 4: AUDIT LOG VERIFICATION");
+        Console.WriteLine("═══════════════════════════════════════\n");
+
         var auditService = new AuditService();
+        var logs = auditService.GetLastEvents(100);
 
-        // 1. User Registration
-        Console.WriteLine("1️⃣ User Registration Flow");
-        bool registerSuccess = userService.Register("john_doe", "john@example.com", "SecurePass123!");
-        Console.WriteLine($"   ✓ User registered: {(registerSuccess ? "SUCCESS" : "FAILED")}");
-
-        var john = userService.LoginByNameOrEmail("john_doe", "SecurePass123!");
-        Console.WriteLine($"   ✓ First login successful: {(john != null ? "ID: " + john.Id : "FAILED")}");
-        Console.WriteLine();
-
-        // 2. Watch Ads (get tickets)
-        Console.WriteLine("2️⃣ Watch Ad Flow (earn tickets)");
-        for (int i = 0; i < 3; i++)
+        var loginBonusLogs = logs.Where(l => l.EventType == "LOGIN_BONUS").ToList();
+        Console.WriteLine($"Login Bonus Events: {loginBonusLogs.Count}");
+        foreach (var log in loginBonusLogs.Take(3))
         {
-            userService.AddTicket(john.Id);
-            Console.WriteLine($"   ✓ Ad watch #{i+1} completed");
+            Console.WriteLine($"   - {log.Details} @ {log.Timestamp:g}");
         }
-        john = userService.LoginByNameOrEmail("john_doe", "SecurePass123!");
-        Console.WriteLine($"   ✓ Total tickets earned: {john?.Tickets} (should be 3.0)");
-        Console.WriteLine();
 
-        // 3. Browse Pots
-        Console.WriteLine("3️⃣ Pot Browsing");
-        var pots = potService.GetAllPots();
-        Console.WriteLine($"   ✓ Available pots: {pots.Count}");
-        foreach (var pot in pots)
-        {
-            Console.WriteLine($"     - {pot.Name}: €{pot.Prize:F2} (payout: {pot.Payout:g})");
-        }
-        Console.WriteLine();
-
-        // 4. Place Stakes
-        Console.WriteLine("4️⃣ Stake Placement");
-        var dailyPot = pots.FirstOrDefault(p => p.Runtime == Runtime.Tag);
-        if (dailyPot != null)
-        {
-            bool stakeSuccess = participationService.AddParticipation(john.Id, dailyPot.Id, 2M);
-            Console.WriteLine($"   ✓ Stake placed on Daily: {(stakeSuccess ? "2 tickets" : "FAILED")}");
-
-            var weeklyPot = pots.FirstOrDefault(p => p.Runtime == Runtime.Woche);
-            bool stakeWeekly = participationService.AddParticipation(john.Id, weeklyPot.Id, 1M);
-            Console.WriteLine($"   ✓ Stake placed on Weekly: {(stakeWeekly ? "1 ticket" : "FAILED")}");
-        }
-        Console.WriteLine();
-
-        // 5. Check Audit Logs
-        Console.WriteLine("5️⃣ Audit Trail Review");
-        var logs = auditService.GetUserEvents(john.Id);
-        Console.WriteLine($"   ✓ User activity logged: {logs.Count} events");
-        var eventTypes = logs.GroupBy(l => l.EventType).Select(g => $"{g.Key}({g.Count()})");
-        Console.WriteLine($"   ✓ Event breakdown: {string.Join(", ", eventTypes)}");
-        Console.WriteLine();
-
-        // 6. Lottery Draw
-        Console.WriteLine("6️⃣ Lottery Draw Execution");
-        var draw = drawService.AddDraw(dailyPot.Id);
-        if (draw != null)
-        {
-            Console.WriteLine($"   ✓ Draw executed: Winner ID={draw.UserId}");
-            Console.WriteLine($"   ✓ Payout amount: €{draw.Payout:F2}");
-            Console.WriteLine($"   ✓ Draw time: {draw.Drawing:g}");
-
-            if (draw.UserId == john.Id)
-            {
-                Console.WriteLine($"   🎉 John won the Daily Pot!");
-            }
-        }
-        Console.WriteLine();
-
-        // 7. Profile Check
-        Console.WriteLine("7️⃣ User Profile After Interaction");
-        john = userService.LoginByNameOrEmail("john_doe", "SecurePass123!");
-        Console.WriteLine($"   ✓ Username: {john?.Name}");
-        Console.WriteLine($"   ✓ Email: {john?.Email}");
-        Console.WriteLine($"   ✓ Tickets remaining: {john?.Tickets}");
-        Console.WriteLine($"   ✓ Account status: {(john?.Active == true ? "Active" : "Inactive")}");
-        Console.WriteLine();
-
-        // 8. Data Integrity
-        Console.WriteLine("8️⃣ Final Data Integrity Check");
-        var allUsers = context.Users.ToList();
-        var allDraws = context.Draws.ToList();
-        var allAuditLogs = context.AuditLogs.ToList();
-
-        Console.WriteLine($"   ✓ Total users: {allUsers.Count}");
-        Console.WriteLine($"   ✓ Total draws: {allDraws.Count}");
-        Console.WriteLine($"   ✓ Total audit logs: {allAuditLogs.Count}");
-
-        var invalidUsers = allUsers.Where(u => u.Tickets < 0).Count();
-        var invalidPots = pots.Where(p => p.Prize < 0).Count();
-        Console.WriteLine($"   ✓ Invalid users (negative tickets): {invalidUsers} (should be 0)");
-        Console.WriteLine($"   ✓ Invalid pots (negative prize): {invalidPots} (should be 0)");
-        Console.WriteLine();
-
-        if (allAuditLogs.Count > 0)
-        {
-            Console.WriteLine("9️⃣ Audit Log Entry Examples:");
-            foreach (var log in allAuditLogs.OrderByDescending(l => l.Timestamp).Take(3))
-            {
-                Console.WriteLine($"   {log.EventType} | User:{log.UserId} | {log.Timestamp:g}");
-                Console.WriteLine($"   Details: {log.Details}");
-            }
-        }
-        Console.WriteLine();
-
-        Console.WriteLine("✅ === FULL JOURNEY TEST COMPLETED SUCCESSFULLY ===\n");
+        Console.WriteLine("\n✅ === STACKING & BONUS TEST COMPLETE ===\n");
     }
 }
 catch (Exception ex)

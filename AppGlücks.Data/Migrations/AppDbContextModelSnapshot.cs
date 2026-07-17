@@ -126,9 +126,18 @@ namespace AppGluecks.Data.Migrations
                     b.Property<bool>("Active")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int>("ConsecutiveLoginDays")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasMaxLength(255)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("LastLoginDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("LastVideoWatchDate")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Name")
@@ -149,6 +158,9 @@ namespace AppGluecks.Data.Migrations
 
                     b.Property<decimal>("Tickets")
                         .HasColumnType("TEXT");
+
+                    b.Property<int>("VideoStreakCount")
+                        .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
 

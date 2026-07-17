@@ -130,6 +130,41 @@ namespace AppGlueckspot.Data
 
             if (korrekt)
             {
+                // Gewähre Login-Bonus: 1 Ticket pro Tag, extra nach 7 Tagen Streak
+                bool alreadyLoginToday = user.LastLoginDate?.Date == DateTime.Today;
+
+                if (!alreadyLoginToday)
+                {
+                    bool continuedStreak = user.LastLoginDate?.Date == DateTime.Today.AddDays(-1);
+
+                    if (continuedStreak)
+                    {
+                        user.ConsecutiveLoginDays++;
+                    }
+                    else
+                    {
+                        user.ConsecutiveLoginDays = 1;
+                    }
+
+                    // Nach 7 aufeinanderfolgenden Tagen: 2 Tickets, dann reset
+                    if (user.ConsecutiveLoginDays == 7)
+                    {
+                        user.Tickets += 2M;
+                        new AuditService().LogEvent("LOGIN_BONUS", userId: user.Id,
+                            details: $"7-day streak! awarded 2 bonus tickets");
+                        user.ConsecutiveLoginDays = 1; // Reset streak
+                    }
+                    else
+                    {
+                        user.Tickets += 1M;
+                        new AuditService().LogEvent("LOGIN_BONUS", userId: user.Id,
+                            details: $"daily login bonus: 1 ticket (streak: {user.ConsecutiveLoginDays}/7)");
+                    }
+
+                    user.LastLoginDate = DateTime.Today;
+                    context.SaveChanges();
+                }
+
                 new AuditService().LogEvent("LOGIN", userId: user.Id, details: "success");
                 return user;
             }
