@@ -15,6 +15,8 @@ namespace AppGlückspot.Core
     /// </summary>
     public class DrawRegeln
     {
+        /// <summary>Statische Random-Instanz (verhindert Seeds-Wiederholung bei häufigen Aufrufen)</summary>
+        private static readonly Random _random = new Random();
         /// <summary>
         /// Führt eine gewichtete Ziehung durch und wählt einen Gewinner aus.
         ///
@@ -35,13 +37,11 @@ namespace AppGlückspot.Core
         {
             if (stakes.Count == 0) return null;
 
-            Random rnd = new Random();
-
             // Berechne Gesamtjackpot (Summe aller Stakes)
             var gesamt = stakes.Sum(s => s.Stake);
 
             // Wähle Zufallszahl zwischen 0 und Gesamtjackpot
-            var zufall = (decimal)rnd.NextDouble() * gesamt;
+            var zufall = (decimal)_random.NextDouble() * gesamt;
             decimal laufendeSumme = 0;
 
             // Iteriere durch Stakes und finde Gewinner

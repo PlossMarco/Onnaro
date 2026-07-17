@@ -9,6 +9,7 @@ namespace AppGlueckspot.Data
         public DbSet<User> Users { get; set; }
         public DbSet<Participation> Participations { get; set; }
         public DbSet<Draw> Draws { get; set; }
+        public DbSet<AuditLog> AuditLogs { get; set; }
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             optionsBuilder.UseSqlite("Data Source=appgluecks.db");
