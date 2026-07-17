@@ -159,5 +159,11 @@ namespace AppGlueckspot.UI.Views
             var mainWindow = (MainWindow)Window.GetWindow(this);
             mainWindow.MainContent.Content = yearlyStake;
         }
+
+        private void OpenAdmin_Click(object sender, RoutedEventArgs e)
+        {
+            var mainWindow = (MainWindow)Window.GetWindow(this);
+            mainWindow.MainContent.Content = new AdminPage();
+        }
     }
 }

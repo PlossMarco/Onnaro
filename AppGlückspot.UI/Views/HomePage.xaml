@@ -68,25 +68,38 @@
             <Border Background="{StaticResource BgCard}" CornerRadius="12" Padding="16" Margin="0,20,0,0">
                 <UniformGrid Columns="3">
                     <StackPanel HorizontalAlignment="Center">
-                        <TextBlock x:Name="TxtMyTickets" Text="0" FontSize="22" FontWeight="Bold" 
+                        <TextBlock x:Name="TxtMyTickets" Text="0" FontSize="22" FontWeight="Bold"
                                    Foreground="{StaticResource TextPrimary}" HorizontalAlignment="Center"/>
-                        <TextBlock Text="My Tickets" FontSize="11" 
+                        <TextBlock Text="My Tickets" FontSize="11"
                                    Foreground="{StaticResource TextSecondary}" HorizontalAlignment="Center"/>
                     </StackPanel>
                     <StackPanel HorizontalAlignment="Center">
-                        <TextBlock x:Name="TxtEarnedToday" Text="0" FontSize="22" FontWeight="Bold" 
+                        <TextBlock x:Name="TxtEarnedToday" Text="0" FontSize="22" FontWeight="Bold"
                                    Foreground="{StaticResource GreenPrice}" HorizontalAlignment="Center"/>
-                        <TextBlock Text="Earned Today" FontSize="11" 
+                        <TextBlock Text="Earned Today" FontSize="11"
                                    Foreground="{StaticResource TextSecondary}" HorizontalAlignment="Center"/>
                     </StackPanel>
                     <StackPanel HorizontalAlignment="Center">
-                        <TextBlock x:Name="TxtAdsLeft" Text="∞" FontSize="22" FontWeight="Bold" 
+                        <TextBlock x:Name="TxtAdsLeft" Text="∞" FontSize="22" FontWeight="Bold"
                                    Foreground="{StaticResource PurplePrice}" HorizontalAlignment="Center"/>
-                        <TextBlock Text="Ads Left" FontSize="11" 
+                        <TextBlock Text="Ads Left" FontSize="11"
                                    Foreground="{StaticResource TextSecondary}" HorizontalAlignment="Center"/>
                     </StackPanel>
                 </UniformGrid>
             </Border>
+
+            <!-- Admin Link -->
+            <Button Cursor="Hand" Click="OpenAdmin_Click" Margin="0,20,0,0" HorizontalAlignment="Right">
+                <Button.Template>
+                    <ControlTemplate>
+                        <TextBlock Text="🔧 Admin" Foreground="#888" FontSize="11" Padding="0">
+                            <TextBlock.TextDecorations>
+                                <TextDecoration Location="Underline"/>
+                            </TextBlock.TextDecorations>
+                        </TextBlock>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
 
         </StackPanel>
     </ScrollViewer>
