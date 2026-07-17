@@ -32,10 +32,10 @@ namespace AppGlueckspot.UI.Views
 
             var service = new PotService();
             var alle = service.GetAllPots();
-            potDaily = alle.FirstOrDefault(p => p.Runtime == Runtime.Tag) ?? new Pot();
-            potWeekly = alle.FirstOrDefault(p => p.Runtime == Runtime.Woche) ?? new Pot();
-            potMonthly = alle.FirstOrDefault(p => p.Runtime == Runtime.Monat) ?? new Pot();
-            potYearly = alle.FirstOrDefault(p => p.Runtime == Runtime.Jahr) ?? new Pot();
+            potDaily = alle.FirstOrDefault(p => p.Runtime == Runtime.Tag) ?? new Pot { Name = "Daily" };
+            potWeekly = alle.FirstOrDefault(p => p.Runtime == Runtime.Woche) ?? new Pot { Name = "Weekly" };
+            potMonthly = alle.FirstOrDefault(p => p.Runtime == Runtime.Monat) ?? new Pot { Name = "Monthly" };
+            potYearly = alle.FirstOrDefault(p => p.Runtime == Runtime.Jahr) ?? new Pot { Name = "Yearly" };
 
             UpdateCountdowns();
 
@@ -93,6 +93,7 @@ namespace AppGlueckspot.UI.Views
 
             var drawService = new DrawService();
             var potService = new PotService();
+            var userService = new UserService();
 
             var dailyCountdown = potDaily.Payout - DateTime.Now;
             if (dailyCountdown.TotalSeconds <= 0)
