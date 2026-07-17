@@ -68,6 +68,10 @@ namespace AppGlueckspot.Data
             // Speichere Änderungen transaktional
             context.SaveChanges();
 
+            // Log durchgeführte Ziehung
+            new AuditService().LogEvent("DRAW", userId: gewinner.UserId,
+                details: $"winner_id: {gewinner.UserId}, pot_id: {potId}, payout: {pot.Prize}");
+
             return draw;
         }
 

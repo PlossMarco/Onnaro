@@ -52,16 +52,28 @@ namespace AppGlueckspot.Data
 
             // Validierung: User und Pot müssen existieren
             if (user == null || pot == null)
+            {
+                new AuditService().LogEvent("STAKE", userId: userId,
+                    details: $"failed - user or pot not found (pot_id: {potId})");
                 return false;
+            }
 
             // Validierung: Einsatzbetrag muss positiv sein
             if (einsatz <= 0)
+            {
+                new AuditService().LogEvent("STAKE", userId: userId,
+                    details: $"failed - invalid stake amount: {einsatz}");
                 return false;
+            }
 
             // Validierung: User muss genug Tickets haben
             // Wird NACH DB-Load geprüft (verhindert Race-Condition bei gleichzeitigen Requests)
             if (einsatz > user.Tickets)
+            {
+                new AuditService().LogEvent("STAKE", userId: userId,
+                    details: $"failed - insufficient tickets (available: {user.Tickets}, requested: {einsatz})");
                 return false;
+            }
 
             // Beziehe Tickets vom User ab
             user.Tickets -= einsatz;
@@ -86,6 +98,10 @@ namespace AppGlueckspot.Data
 
             // Speichere alle Änderungen transaktional
             context.SaveChanges();
+
+            // Log erfolgreichen Einsatz
+            new AuditService().LogEvent("STAKE", userId: userId,
+                details: $"success - pot_id: {potId}, stake: {einsatz}");
             return true;
         }
 

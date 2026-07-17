@@ -61,19 +61,28 @@ namespace AppGlueckspot.Data
             // Prüfe auf duplizierten Username oder E-Mail
             var user = context.Users.FirstOrDefault(u => u.Name == name || u.Email == email);
             if (user != null)
+            {
+                new AuditService().LogEvent("REGISTER", details: $"failed - duplicate username or email: {email}");
                 return false;
+            }
 
             // Validiere Passwort gegen Sicherheitsregeln
             var validator = new PasswortRegeln();
             string? validationError = validator.PasswordValidation(password);
             if (validationError != null)
+            {
+                new AuditService().LogEvent("REGISTER", details: $"failed - invalid password: {email}");
                 return false;
+            }
 
             // Erstelle neuen User mit gehashtem Passwort
             string hash = BCrypt.Net.BCrypt.HashPassword(password);
             var newUser = new User { Name = name, Email = email, Password = hash };
             context.Users.Add(newUser);
             context.SaveChanges();
+
+            // Log erfolgreiches Registrieren
+            new AuditService().LogEvent("REGISTER", userId: newUser.Id, details: $"success - email: {email}");
             return true;
         }
 
@@ -112,13 +121,20 @@ namespace AppGlueckspot.Data
             using var context = new AppDbContext();
             var user = context.Users.FirstOrDefault(u => u.Name == nameOrEmail || u.Email == nameOrEmail);
             if (user == null)
+            {
+                new AuditService().LogEvent("LOGIN", details: $"failed - user not found: {nameOrEmail}");
                 return null;
+            }
 
             bool korrekt = BCrypt.Net.BCrypt.Verify(password, user.Password);
 
             if (korrekt)
+            {
+                new AuditService().LogEvent("LOGIN", userId: user.Id, details: "success");
                 return user;
+            }
 
+            new AuditService().LogEvent("LOGIN", userId: user.Id, details: "failed - wrong password");
             return null;
         }
 
@@ -166,11 +182,16 @@ namespace AppGlueckspot.Data
             using var context = new AppDbContext();
             var user = context.Users.FirstOrDefault(u => u.Id == userId);
             if (user == null)
+            {
+                new AuditService().LogEvent("PASSWORD_CHANGE", userId: userId, details: "failed - user not found");
                 return false;
+            }
 
             string hash = BCrypt.Net.BCrypt.HashPassword(password);
             user.Password = hash;
             context.SaveChanges();
+
+            new AuditService().LogEvent("PASSWORD_CHANGE", userId: userId, details: "success");
             return true;
         }
 
@@ -255,18 +276,26 @@ namespace AppGlueckspot.Data
         public bool ResetPassword(string email, string code, string newPassword)
         {
             if (!ValidateResetCode(email, code))
+            {
+                new AuditService().LogEvent("PASSWORD_RESET", details: $"failed - invalid reset code: {email}");
                 return false;
+            }
 
             using var context = new AppDbContext();
             var user = context.Users.FirstOrDefault(u => u.Email == email);
             if (user == null)
+            {
+                new AuditService().LogEvent("PASSWORD_RESET", details: $"failed - user not found: {email}");
                 return false;
+            }
 
             string hash = BCrypt.Net.BCrypt.HashPassword(newPassword);
             user.Password = hash;
             user.ResetCode = null;        // Lösche Code (One-Time-Use)
             user.ResetCodeExpiry = null;  // Lösche Ablaufzeit
             context.SaveChanges();
+
+            new AuditService().LogEvent("PASSWORD_RESET", userId: user.Id, details: "success");
             return true;
         }
     }
