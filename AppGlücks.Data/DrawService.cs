@@ -20,6 +20,11 @@ namespace AppGlueckspot.Data
 
             var draw = new Draw { PotId = potId, UserId = gewinner.UserId, Payout =  pot.Prize, Drawing = DateTime.Now };
             context.Draws.Add(draw);
+
+            // Alle Stakes für diesen Pot löschen (Ziehung ist vorbei)
+            foreach (var participation in teilnehmer)
+                context.Participations.Remove(participation);
+
             context.SaveChanges();
 
             return draw;

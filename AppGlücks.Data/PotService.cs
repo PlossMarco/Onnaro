@@ -23,13 +23,17 @@ namespace AppGlueckspot.Data
             return context.Pots.ToList();
         }
 
-        public void UpdatePot(int potId, decimal newPrize, DateTime newPayout)
+        public bool UpdatePot(int potId, decimal newPrize, DateTime newPayout)
         {
             using var context = new AppDbContext();
             var pot = context.Pots.FirstOrDefault(p => p.Id == potId);
+            if (pot == null)
+                return false;
+
             pot.Prize = newPrize;
             pot.Payout = newPayout;
             context.SaveChanges();
+            return true;
         }
 
     }

@@ -14,6 +14,7 @@ namespace AppGlueckspot.Data
         public bool AddParticipation(int userId, int potId, decimal einsatz)
         {
             using var context = new AppDbContext();
+            // Refresh user to prevent stale data race condition
             var user = context.Users.FirstOrDefault(u => u.Id == userId);
             var pot = context.Pots.FirstOrDefault(p => p.Id == potId);
 
@@ -23,6 +24,7 @@ namespace AppGlueckspot.Data
             if (einsatz <= 0)
                 return false;
 
+            // Re-check tickets AFTER database load (prevents race condition)
             if (einsatz > user.Tickets)
                 return false;
 

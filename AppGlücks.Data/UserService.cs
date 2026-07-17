@@ -28,6 +28,11 @@ namespace AppGlueckspot.Data
             if (user != null)
                 return false;
 
+            var validator = new PasswortRegeln();
+            string? validationError = validator.PasswordValidation(password);
+            if (validationError != null)
+                return false;
+
             string hash = BCrypt.Net.BCrypt.HashPassword(password);
             var newUser = new User { Name = name, Email = email, Password = hash };
             context.Users.Add(newUser);
@@ -71,21 +76,29 @@ namespace AppGlueckspot.Data
             return context.Users.ToList();
         }
 
-        public void AddTicket(int userId)
+        public bool AddTicket(int userId)
         {
             using var context = new AppDbContext();
             var user = context.Users.FirstOrDefault(u => u.Id == userId);
+            if (user == null)
+                return false;
+
             var regeln = new TicketRegeln();
             regeln.AdWatch(user);
             context.SaveChanges();
+            return true;
         }
-        public void ChangePassword(int userId, string password)
+        public bool ChangePassword(int userId, string password)
         {
             using var context = new AppDbContext();
             var user = context.Users.FirstOrDefault(u => u.Id == userId);
+            if (user == null)
+                return false;
+
             string hash = BCrypt.Net.BCrypt.HashPassword(password);
             user.Password = hash;
             context.SaveChanges();
+            return true;
         }
 
         public string? GenerateResetCode(string email)
@@ -95,11 +108,20 @@ namespace AppGlueckspot.Data
             if (user == null)
                 return null;
 
-            string code = Guid.NewGuid().ToString().Substring(0, 8).ToUpper();
-            user.ResetCode = code;
+            // Generate cryptographically secure reset code (32 chars)
+            byte[] tokenData = new byte[24];
+            using (var rng = System.Security.Cryptography.RandomNumberGenerator.Create())
+            {
+                rng.GetBytes(tokenData);
+            }
+            string code = Convert.ToBase64String(tokenData).Replace("+", "").Replace("/", "").Replace("=", "").Substring(0, 32);
+
+            // Hash the code like a password for security
+            string hashedCode = BCrypt.Net.BCrypt.HashPassword(code);
+            user.ResetCode = hashedCode;
             user.ResetCodeExpiry = DateTime.Now.AddHours(1);
             context.SaveChanges();
-            return code;
+            return code; // Return plain code to send to user
         }
 
         public bool ValidateResetCode(string email, string code)
@@ -109,7 +131,11 @@ namespace AppGlueckspot.Data
             if (user == null)
                 return false;
 
-            if (user.ResetCode != code)
+            if (string.IsNullOrEmpty(user.ResetCode))
+                return false;
+
+            // Verify code against hash
+            if (!BCrypt.Net.BCrypt.Verify(code, user.ResetCode))
                 return false;
 
             if (user.ResetCodeExpiry == null || user.ResetCodeExpiry < DateTime.Now)

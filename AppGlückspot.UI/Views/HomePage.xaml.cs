@@ -80,9 +80,12 @@ namespace AppGlueckspot.UI.Views
         private void WatchAd_Click(object sender, RoutedEventArgs e)
         {
             var service = new UserService();
-            service.AddTicket(AppState.CurrentUser.Id);
-            AppState.CurrentUser.Tickets++;
-            TxtMyTickets.Text = AppState.CurrentUser.Tickets.ToString();
+            bool erfolg = service.AddTicket(AppState.CurrentUser.Id);
+            if (erfolg)
+            {
+                AppState.CurrentUser.Tickets++;
+                TxtMyTickets.Text = AppState.CurrentUser.Tickets.ToString();
+            }
         }
         private void Timer_Tick(object? sender, EventArgs e)
         {
