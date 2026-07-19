@@ -1,0 +1,1 @@
+{"version":3,"file":"friend.entity.d.ts","sourceRoot":"","sources":["../../src/entities/friend.entity.ts"],"names":[],"mappings":"AAQA,OAAO,EAAE,IAAI,EAAE,MAAM,eAAe,CAAC;AAErC,qBAEa,MAAM;IAEjB,EAAE,EAAE,MAAM,CAAC;IAGX,MAAM,EAAE,MAAM,CAAC;IAGf,QAAQ,EAAE,MAAM,CAAC;IAGjB,IAAI,EAAE,IAAI,CAAC;IAGX,MAAM,EAAE,IAAI,CAAC;IAGb,SAAS,EAAE,IAAI,CAAC;CACjB"}

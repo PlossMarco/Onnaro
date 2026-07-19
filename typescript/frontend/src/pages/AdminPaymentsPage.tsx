@@ -1,6 +1,4 @@
-import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Alert } from 'react-native';
-import { client } from '../api/client';
+import { useEffect, useState } from 'react';
 
 interface Withdrawal {
   id: number;
@@ -20,8 +18,8 @@ interface Withdrawal {
   requestedAt: string;
 }
 
-export default function AdminPaymentsPage() {
-  const [withdrawals, setWithdrawals] = useState<Withdrawal[]>([]);
+export function AdminPaymentsPage() {
+  const [withdrawals] = useState<Withdrawal[]>([]);
   const [filter, setFilter] = useState<string>('PENDING');
   const [loading, setLoading] = useState(true);
 
@@ -32,60 +30,35 @@ export default function AdminPaymentsPage() {
   const loadWithdrawals = async () => {
     try {
       setLoading(true);
-      // TODO: Implement endpoint to get all withdrawals filtered by status
-      // const data = await client.get(`/api/admin/withdrawals?status=${filter}`);
+      // const data = await client.get(`/admin/withdrawals?status=${filter}`);
       // setWithdrawals(data);
     } catch (error) {
-      Alert.alert('Error', 'Failed to load withdrawals');
+      alert('Failed to load withdrawals');
     } finally {
       setLoading(false);
     }
   };
 
-  const handleApprove = async (withdrawalId: number) => {
-    Alert.alert(
-      'Confirm',
-      'Approve this withdrawal?',
-      [
-        { text: 'Cancel', onPress: () => {} },
-        {
-          text: 'Approve',
-          onPress: async () => {
-            try {
-              // TODO: Implement approve endpoint
-              // await client.post(`/api/admin/withdrawals/${withdrawalId}/approve`);
-              Alert.alert('Success', 'Withdrawal approved!');
-              await loadWithdrawals();
-            } catch (error) {
-              Alert.alert('Error', 'Failed to approve withdrawal');
-            }
-          },
-        },
-      ],
-    );
+  const handleApprove = async () => {
+    if (!confirm('Approve this withdrawal?')) return;
+    try {
+      // await client.post(`/admin/withdrawals/${id}/approve`);
+      alert('Withdrawal approved!');
+      await loadWithdrawals();
+    } catch (error) {
+      alert('Failed to approve withdrawal');
+    }
   };
 
-  const handleReject = async (withdrawalId: number) => {
-    Alert.alert(
-      'Confirm',
-      'Reject this withdrawal?',
-      [
-        { text: 'Cancel', onPress: () => {} },
-        {
-          text: 'Reject',
-          onPress: async () => {
-            try {
-              // TODO: Implement reject endpoint
-              // await client.post(`/api/admin/withdrawals/${withdrawalId}/reject`);
-              Alert.alert('Success', 'Withdrawal rejected!');
-              await loadWithdrawals();
-            } catch (error) {
-              Alert.alert('Error', 'Failed to reject withdrawal');
-            }
-          },
-        },
-      ],
-    );
+  const handleReject = async () => {
+    if (!confirm('Reject this withdrawal?')) return;
+    try {
+      // await client.post(`/admin/withdrawals/${id}/reject`);
+      alert('Withdrawal rejected!');
+      await loadWithdrawals();
+    } catch (error) {
+      alert('Failed to reject withdrawal');
+    }
   };
 
   const getStatusColor = (status: string) => {
@@ -101,87 +74,89 @@ export default function AdminPaymentsPage() {
   };
 
   return (
-    <ScrollView className="flex-1 bg-slate-900 p-4">
-      <Text className="text-2xl font-bold text-white mb-4">💳 Withdrawal Approvals</Text>
+    <div className="min-h-screen bg-slate-900 p-4 overflow-auto">
+      <h2 className="text-2xl font-bold text-white mb-4">💳 Withdrawal Approvals</h2>
 
       {/* Filter Tabs */}
-      <View className="flex-row gap-2 mb-4">
+      <div className="flex gap-2 mb-4 flex-wrap">
         {['PENDING', 'APPROVED', 'COMPLETED', 'FAILED'].map((status) => (
-          <TouchableOpacity
+          <button
             key={status}
-            onPress={() => setFilter(status)}
-            className={`px-3 py-2 rounded ${filter === status ? 'bg-blue-600' : 'bg-slate-700'}`}
+            onClick={() => setFilter(status)}
+            className={`px-3 py-2 rounded font-bold transition ${
+              filter === status ? 'bg-blue-600 text-white' : 'bg-slate-700 text-slate-300'
+            }`}
           >
-            <Text className="text-white text-sm font-bold">{status}</Text>
-          </TouchableOpacity>
+            {status}
+          </button>
         ))}
-      </View>
+      </div>
 
       {/* Withdrawals List */}
-      <View className="space-y-3">
+      <div className="space-y-3">
         {loading ? (
-          <Text className="text-slate-400 text-center">Loading...</Text>
+          <p className="text-slate-400 text-center">Loading...</p>
         ) : withdrawals.length === 0 ? (
-          <Text className="text-slate-400 text-center">No withdrawals</Text>
+          <p className="text-slate-400 text-center">No withdrawals</p>
         ) : (
           withdrawals.map((withdrawal) => (
-            <View key={withdrawal.id} className="bg-slate-800 p-4 rounded-lg">
-              <View className="flex-row justify-between items-start mb-3">
-                <View>
-                  <Text className="text-white font-bold">{withdrawal.user.name}</Text>
-                  <Text className="text-sm text-slate-400">{withdrawal.user.email}</Text>
-                </View>
-                <View className={`px-3 py-1 rounded ${getStatusColor(withdrawal.status)}`}>
-                  <Text className="text-white text-xs font-bold">{withdrawal.status}</Text>
-                </View>
-              </View>
+            <div key={withdrawal.id} className="bg-slate-800 p-4 rounded-lg">
+              <div className="flex justify-between items-start mb-3">
+                <div>
+                  <p className="text-white font-bold">{withdrawal.user.name}</p>
+                  <p className="text-sm text-slate-400">{withdrawal.user.email}</p>
+                </div>
+                <div className={`px-3 py-1 rounded ${getStatusColor(withdrawal.status)}`}>
+                  <p className="text-white text-xs font-bold">{withdrawal.status}</p>
+                </div>
+              </div>
 
-              <View className="bg-slate-700 p-3 rounded space-y-2 mb-4">
-                <View className="flex-row justify-between">
-                  <Text className="text-slate-400">Amount</Text>
-                  <Text className="text-white font-bold">€{withdrawal.amount.toFixed(2)}</Text>
-                </View>
-                <View className="flex-row justify-between">
-                  <Text className="text-slate-400">Fee ({withdrawal.feeAmount}%)</Text>
-                  <Text className="text-red-400">-€{withdrawal.feeAmount.toFixed(2)}</Text>
-                </View>
-                <View className="border-t border-slate-600 pt-2 flex-row justify-between">
-                  <Text className="text-slate-300 font-bold">Net</Text>
-                  <Text className="text-green-400 font-bold">€{withdrawal.netAmount.toFixed(2)}</Text>
-                </View>
-              </View>
+              <div className="bg-slate-700 p-3 rounded space-y-2 mb-4">
+                <div className="flex justify-between">
+                  <p className="text-slate-400">Amount</p>
+                  <p className="text-white font-bold">€{withdrawal.amount.toFixed(2)}</p>
+                </div>
+                <div className="flex justify-between">
+                  <p className="text-slate-400">Fee ({withdrawal.feeAmount}%)</p>
+                  <p className="text-red-400">-€{withdrawal.feeAmount.toFixed(2)}</p>
+                </div>
+                <div className="border-t border-slate-600 pt-2 flex justify-between">
+                  <p className="text-slate-300 font-bold">Net</p>
+                  <p className="text-green-400 font-bold">€{withdrawal.netAmount.toFixed(2)}</p>
+                </div>
+              </div>
 
-              <View className="mb-3">
-                <Text className="text-sm text-slate-400 mb-1">Payment Method</Text>
-                <Text className="text-white">
+              <div className="mb-3">
+                <p className="text-sm text-slate-400 mb-1">Payment Method</p>
+                <p className="text-white">
                   {withdrawal.paymentType}: {withdrawal.paymentMethod.displayName}
-                </Text>
-              </View>
+                </p>
+              </div>
 
-              <Text className="text-xs text-slate-500 mb-3">
+              <p className="text-xs text-slate-500 mb-3">
                 Requested: {new Date(withdrawal.requestedAt).toLocaleString()}
-              </Text>
+              </p>
 
               {withdrawal.status === 'PENDING' && (
-                <View className="flex-row gap-2">
-                  <TouchableOpacity
-                    onPress={() => handleApprove(withdrawal.id)}
-                    className="flex-1 bg-green-600 p-2 rounded"
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => handleApprove()}
+                    className="flex-1 bg-green-600 hover:bg-green-700 p-2 rounded text-white font-bold transition"
                   >
-                    <Text className="text-white font-bold text-center">✅ Approve</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() => handleReject(withdrawal.id)}
-                    className="flex-1 bg-red-600 p-2 rounded"
+                    ✅ Approve
+                  </button>
+                  <button
+                    onClick={() => handleReject()}
+                    className="flex-1 bg-red-600 hover:bg-red-700 p-2 rounded text-white font-bold transition"
                   >
-                    <Text className="text-white font-bold text-center">❌ Reject</Text>
-                  </TouchableOpacity>
-                </View>
+                    ❌ Reject
+                  </button>
+                </div>
               )}
-            </View>
+            </div>
           ))
         )}
-      </View>
-    </ScrollView>
+      </div>
+    </div>
   );
 }

@@ -1,11 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { apiClient } from '../api/client';
 import { useAuthStore } from '../store/auth.store';
 import { Pot } from '../types';
 import { PotCard } from '../components/PotCard';
 
-export function HomePage() {
+export default function HomePage() {
   const [pots, setPots] = useState<Pot[]>([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();

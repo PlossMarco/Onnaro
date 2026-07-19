@@ -5,10 +5,15 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   OneToMany,
+  OneToOne,
 } from 'typeorm';
 import { Participation } from './participation.entity';
 import { Draw } from './draw.entity';
 import { AuditLog } from './audit-log.entity';
+import { Wallet } from './wallet.entity';
+import { PaymentMethod } from './payment-method.entity';
+import { Withdrawal } from './withdrawal.entity';
+import { Transaction } from './transaction.entity';
 
 @Entity('users')
 export class User {
@@ -60,6 +65,18 @@ export class User {
 
   @OneToMany(() => AuditLog, (a) => a.user)
   auditLogs: AuditLog[];
+
+  @OneToOne(() => Wallet, (w) => w.user)
+  wallet: Wallet;
+
+  @OneToMany(() => PaymentMethod, (pm) => pm.user)
+  paymentMethods: PaymentMethod[];
+
+  @OneToMany(() => Withdrawal, (w) => w.user)
+  withdrawals: Withdrawal[];
+
+  @OneToMany(() => Transaction, (t) => t.user)
+  transactions: Transaction[];
 
   @CreateDateColumn()
   createdAt: Date;

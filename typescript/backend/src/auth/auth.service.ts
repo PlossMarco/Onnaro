@@ -197,6 +197,10 @@ export class AuthService {
 
     // Update user
     const user = await this.usersRepository.findOne({ where: { email } });
+    if (!user) {
+      throw new BadRequestException('User not found');
+    }
+
     user.password = hashedPassword;
     user.resetCode = null; // One-time use!
     user.resetCodeExpiry = null;

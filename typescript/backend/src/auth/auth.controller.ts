@@ -1,26 +1,6 @@
 import { Controller, Post, Body, BadRequestException } from '@nestjs/common';
 import { AuthService } from './auth.service';
-
-class RegisterDto {
-  name: string;
-  email: string;
-  password: string;
-}
-
-class LoginDto {
-  nameOrEmail: string;
-  password: string;
-}
-
-class ResetCodeDto {
-  email: string;
-}
-
-class ResetPasswordDto {
-  email: string;
-  code: string;
-  newPassword: string;
-}
+import { RegisterDto, LoginDto, ResetCodeDto, ResetPasswordDto } from './dto/auth.dto';
 
 @Controller('api/auth')
 export class AuthController {

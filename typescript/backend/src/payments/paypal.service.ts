@@ -126,7 +126,7 @@ export class PayPalService {
       return batchId;
     } catch (error) {
       this.logger.error('PayPal payout failed:', error);
-      throw new BadRequestException(`PayPal transfer failed: ${error.message}`);
+      throw new BadRequestException(`PayPal transfer failed: ${(error as Error).message}`);
     }
   }
 

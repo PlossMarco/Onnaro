@@ -5,7 +5,7 @@ import { User } from '../entities/user.entity';
 import { Draw } from '../entities/draw.entity';
 import { Participation } from '../entities/participation.entity';
 
-interface UserAnalytics {
+export interface UserAnalytics {
   totalUsers: number;
   activeUsers: number;
   totalStakes: number;
@@ -15,7 +15,7 @@ interface UserAnalytics {
   totalPrizeDistributed: number;
 }
 
-interface UserStats {
+export interface UserStats {
   userId: number;
   stakes: number;
   wins: number;

@@ -1,4 +1,3 @@
-import React from 'react';
 import { useToastStore } from '../store/toast.store';
 import { Toast } from './Toast';
 

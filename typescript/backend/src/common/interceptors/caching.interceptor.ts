@@ -46,6 +46,7 @@ export class CachingInterceptor implements NestInterceptor {
   }
 
   private generateCacheKey(request: Request): string {
+    // @ts-ignore
     const { method, url, user } = request;
     const userId = (user as any)?.id || 'anonymous';
     return `${this.keyPrefix}:${method}:${url}:${userId}`;

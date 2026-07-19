@@ -164,7 +164,33 @@ export class PaymentService {
     return withdrawal;
   }
 
-  async approveWithdrawal(withdrawalId: number, adminId: number): Promise<Withdrawal> {
+  async requestWithdrawalAndAutoApprove(
+    userId: number,
+    amount: number,
+    paymentMethodId: number,
+  ): Promise<Withdrawal> {
+    // First create the withdrawal request
+    const withdrawal = await this.requestWithdrawal(userId, amount, paymentMethodId);
+
+    // Check if payment method is verified (connected via OAuth)
+    const paymentMethod = await this.paymentMethodsRepository.findOne({
+      where: { id: paymentMethodId },
+    });
+
+    if (paymentMethod?.verifiedAt && paymentMethod.status === PaymentMethodStatus.ACTIVE) {
+      // Auto-approve verified payment methods
+      withdrawal.status = WithdrawalStatus.APPROVED;
+      withdrawal.approvedAt = new Date();
+      await this.withdrawalsRepository.save(withdrawal);
+
+      // Process immediately
+      await this.processWithdrawal(withdrawal.id);
+    }
+
+    return withdrawal;
+  }
+
+  async approveWithdrawal(withdrawalId: number, adminId?: number): Promise<Withdrawal> {
     const withdrawal = await this.withdrawalsRepository.findOne({
       where: { id: withdrawalId },
       relations: ['user', 'paymentMethod'],
@@ -182,11 +208,13 @@ export class PaymentService {
     withdrawal.approvedAt = new Date();
     await this.withdrawalsRepository.save(withdrawal);
 
-    await this.auditService.logEvent(
-      'WITHDRAWAL_APPROVED',
-      adminId,
-      `Approved withdrawal #${withdrawalId} for user ${withdrawal.user.id}`,
-    );
+    if (adminId) {
+      await this.auditService.logEvent(
+        'WITHDRAWAL_APPROVED',
+        adminId,
+        `Approved withdrawal #${withdrawalId} for user ${withdrawal.user.id}`,
+      );
+    }
 
     // Process withdrawal
     await this.processWithdrawal(withdrawalId);
@@ -253,7 +281,7 @@ export class PaymentService {
       this.logger.log(`Withdrawal #${withdrawalId} completed successfully`);
     } catch (error) {
       withdrawal.status = WithdrawalStatus.FAILED;
-      withdrawal.errorMessage = error.message;
+      withdrawal.errorMessage = (error as Error).message;
       this.logger.error(`Withdrawal #${withdrawalId} failed:`, error);
     }
 
@@ -274,5 +302,161 @@ export class PaymentService {
       order: { createdAt: 'DESC' },
       take: limit,
     });
+  }
+
+  // === OAuth Connection ===
+
+  async connectPayPalAccount(
+    userId: number,
+    paypalUserInfo: any,
+    tokenData: any,
+  ): Promise<PaymentMethod> {
+    // Remove other default payment methods
+    await this.paymentMethodsRepository.update(
+      { user: { id: userId } },
+      { isDefault: false },
+    );
+
+    // Create or update payment method
+    let method = await this.paymentMethodsRepository.findOne({
+      where: { user: { id: userId }, type: PaymentMethodType.PAYPAL },
+    });
+
+    if (method) {
+      method.isDefault = true;
+      method.status = PaymentMethodStatus.ACTIVE;
+      method.identifier = paypalUserInfo.email;
+      method.displayName = paypalUserInfo.email;
+      method.verifiedAt = new Date();
+    } else {
+      method = this.paymentMethodsRepository.create({
+        user: { id: userId },
+        type: PaymentMethodType.PAYPAL,
+        identifier: paypalUserInfo.email,
+        displayName: paypalUserInfo.email,
+        isDefault: true,
+        feePercentage: 2.5,
+        status: PaymentMethodStatus.ACTIVE,
+        verifiedAt: new Date(),
+      });
+    }
+
+    return this.paymentMethodsRepository.save(method);
+  }
+
+  async connectStripeAccount(
+    userId: number,
+    stripeAccountInfo: any,
+    tokenData: any,
+  ): Promise<PaymentMethod> {
+    // Remove other default payment methods
+    await this.paymentMethodsRepository.update(
+      { user: { id: userId } },
+      { isDefault: false },
+    );
+
+    // Create or update payment method
+    let method = await this.paymentMethodsRepository.findOne({
+      where: { user: { id: userId }, type: PaymentMethodType.STRIPE },
+    });
+
+    if (method) {
+      method.isDefault = true;
+      method.status = PaymentMethodStatus.ACTIVE;
+      method.identifier = stripeAccountInfo.id;
+      method.displayName = `Stripe (${stripeAccountInfo.email})`;
+      method.verifiedAt = new Date();
+    } else {
+      method = this.paymentMethodsRepository.create({
+        user: { id: userId },
+        type: PaymentMethodType.STRIPE,
+        identifier: stripeAccountInfo.id,
+        displayName: `Stripe (${stripeAccountInfo.email})`,
+        isDefault: true,
+        feePercentage: 1.5,
+        status: PaymentMethodStatus.ACTIVE,
+        verifiedAt: new Date(),
+      });
+    }
+
+    return this.paymentMethodsRepository.save(method);
+  }
+
+  async disconnectPaymentMethod(userId: number, methodId: number): Promise<void> {
+    const method = await this.paymentMethodsRepository.findOne({
+      where: { id: methodId, user: { id: userId } },
+    });
+
+    if (!method) {
+      throw new BadRequestException('Payment method not found');
+    }
+
+    await this.paymentMethodsRepository.remove(method);
+    this.logger.log(`Disconnected payment method ${methodId} for user ${userId}`);
+  }
+
+  // === Admin Operations ===
+
+  async getWithdrawalsByStatus(status: string): Promise<Withdrawal[]> {
+    return this.withdrawalsRepository.find({
+      where: { status: status as WithdrawalStatus },
+      relations: ['user', 'paymentMethod'],
+      order: { requestedAt: 'DESC' },
+    });
+  }
+
+  async rejectWithdrawal(withdrawalId: number): Promise<void> {
+    const withdrawal = await this.withdrawalsRepository.findOne({
+      where: { id: withdrawalId },
+      relations: ['user'],
+    });
+
+    if (!withdrawal) {
+      throw new BadRequestException('Withdrawal not found');
+    }
+
+    if (withdrawal.status !== WithdrawalStatus.PENDING) {
+      throw new BadRequestException(`Cannot reject withdrawal with status ${withdrawal.status}`);
+    }
+
+    // Refund balance
+    const wallet = await this.getWallet(withdrawal.user.id);
+    wallet.pending -= withdrawal.amount;
+    await this.walletsRepository.save(wallet);
+
+    withdrawal.status = WithdrawalStatus.CANCELLED;
+    await this.withdrawalsRepository.save(withdrawal);
+
+    this.logger.log(`Withdrawal #${withdrawalId} rejected`);
+  }
+
+  async getPaymentStats(): Promise<any> {
+    const completed = await this.withdrawalsRepository.find({
+      where: { status: WithdrawalStatus.COMPLETED },
+    });
+
+    const pending = await this.withdrawalsRepository.find({
+      where: { status: WithdrawalStatus.PENDING },
+    });
+
+    const failed = await this.withdrawalsRepository.find({
+      where: { status: WithdrawalStatus.FAILED },
+    });
+
+    const totalWithdrawn = completed.reduce((sum, w) => sum + w.netAmount, 0);
+    const totalPending = pending.reduce((sum, w) => sum + w.amount, 0);
+    const totalFees = completed.reduce((sum, w) => sum + w.feeAmount, 0);
+    const successRate = completed.length / (completed.length + failed.length) * 100 || 0;
+
+    return {
+      totalWithdrawn,
+      pendingAmount: totalPending,
+      totalFees,
+      averageFee: completed.length > 0 ? totalFees / completed.length : 0,
+      successRate: successRate.toFixed(1),
+      completedCount: completed.length,
+      pendingCount: pending.length,
+      failedCount: failed.length,
+    };
   }
 }

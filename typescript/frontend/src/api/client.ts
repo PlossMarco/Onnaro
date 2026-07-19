@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import axios, { AxiosInstance } from 'axios';
 import { AuthResponse, User, Pot, Draw, AuditLog, Participation } from '../types';
 
@@ -148,6 +149,66 @@ class ApiClient {
     );
     return response.data;
   }
+
+  // Payment endpoints
+  async getPaymentMethods(): Promise<any[]> {
+    const response = await this.client.get<any[]>('/payments/payment-methods');
+    return response.data;
+  }
+
+  async getPayPalAuthUrl(): Promise<{ authUrl: string }> {
+    const response = await this.client.get<{ authUrl: string }>('/payments/oauth/paypal/auth-url');
+    return response.data;
+  }
+
+  async getStripeAuthUrl(): Promise<{ authUrl: string }> {
+    const response = await this.client.get<{ authUrl: string }>('/payments/oauth/stripe/auth-url');
+    return response.data;
+  }
+
+  async disconnectPaymentMethod(methodId: number): Promise<void> {
+    await this.client.post(`/payments/disconnect/${methodId}`);
+  }
+
+  async requestWithdrawal(amount: number, paymentMethodId: number): Promise<any> {
+    const response = await this.client.post('/payments/withdrawals', {
+      amount,
+      paymentMethodId,
+    });
+    return response.data;
+  }
+
+  async getWithdrawals(): Promise<any[]> {
+    const response = await this.client.get('/payments/withdrawals');
+    return response.data;
+  }
+
+  async getWallet(): Promise<any> {
+    const response = await this.client.get('/payments/wallet');
+    return response.data;
+  }
+
+  // Generic HTTP methods for other endpoints
+  async get(url: string): Promise<any> {
+    const response = await this.client.get(url);
+    return response.data;
+  }
+
+  async post(url: string, data?: any): Promise<any> {
+    const response = await this.client.post(url, data);
+    return response.data;
+  }
+
+  async patch(url: string, data?: any): Promise<any> {
+    const response = await this.client.patch(url, data);
+    return response.data;
+  }
+
+  async delete(url: string): Promise<any> {
+    const response = await this.client.delete(url);
+    return response.data;
+  }
 }
 
 export const apiClient = new ApiClient();
+export const client = apiClient;

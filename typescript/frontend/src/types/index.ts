@@ -62,6 +62,77 @@ export interface AuditLog {
   timestamp: string;
 }
 
+export interface Friend {
+  id: number;
+  userId: number;
+  friendId: number;
+  friend?: User;
+  createdAt: string;
+}
+
+export interface NotificationPreference {
+  id: number;
+  userId: number;
+  lotteryDrawStarting: boolean;
+  lotteryWinner: boolean;
+  accountWithdrawalApproved: boolean;
+  accountWithdrawalCompleted: boolean;
+  accountWithdrawalFailed: boolean;
+  socialFriendWon: boolean;
+  socialPositionChanged: boolean;
+  promotions: boolean;
+  systemAlerts: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Wallet {
+  userId: number;
+  balance: number;
+  pending: number;
+  withdrawn: number;
+}
+
+export interface PaymentMethod {
+  id: number;
+  userId: number;
+  type: 'PAYPAL' | 'STRIPE';
+  displayName: string;
+  isDefault: boolean;
+  feePercentage: number;
+  status: 'ACTIVE' | 'INACTIVE' | 'VERIFICATION_PENDING';
+  verifiedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Withdrawal {
+  id: number;
+  userId: number;
+  paymentMethodId: number;
+  amount: number;
+  feeAmount: number;
+  netAmount: number;
+  status: 'PENDING' | 'APPROVED' | 'PROCESSING' | 'COMPLETED' | 'FAILED' | 'CANCELLED';
+  paymentType: 'PAYPAL' | 'STRIPE';
+  requestedAt: string;
+  approvedAt: string | null;
+  processedAt: string | null;
+  completedAt: string | null;
+  paymentMethod?: PaymentMethod;
+  user?: User;
+}
+
+export interface Transaction {
+  id: number;
+  userId: number;
+  type: 'DRAW_WIN' | 'WITHDRAWAL' | 'WITHDRAWAL_FEE' | 'LOGIN_BONUS';
+  amount: number;
+  balanceBefore: number;
+  balanceAfter: number;
+  createdAt: string;
+}
+
 /**
  * API Response Types
  */

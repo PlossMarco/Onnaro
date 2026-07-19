@@ -8,9 +8,20 @@ import { Pot } from './entities/pot.entity';
 import { Draw } from './entities/draw.entity';
 import { Participation } from './entities/participation.entity';
 import { AuditLog } from './entities/audit-log.entity';
+import { Friend } from './entities/friend.entity';
+import { NotificationPreference } from './entities/notification-preference.entity';
+import { Wallet } from './entities/wallet.entity';
+import { PaymentMethod } from './entities/payment-method.entity';
+import { Withdrawal } from './entities/withdrawal.entity';
+import { Transaction } from './entities/transaction.entity';
 import { AuthService } from './auth/auth.service';
 import { AuditService } from './audit/audit.service';
 import { DrawsService } from './draws/draws.service';
+import { FriendsModule } from './friends/friends.module';
+import { NotificationPreferencesService } from './notifications/notification-preferences.service';
+import { NotificationPreferencesController } from './notifications/notification-preferences.controller';
+import { AdminModule } from './admin/admin.module';
+// import { AnalyticsModule } from './analytics/analytics.module'; // TODO: Fix analytics return types
 
 @Module({
   imports: [
@@ -28,13 +39,17 @@ import { DrawsService } from './draws/draws.service';
       username: process.env.DB_USER || 'postgres',
       password: process.env.DB_PASSWORD || 'postgres',
       database: process.env.DB_NAME || 'appglueckspot',
-      entities: [User, Pot, Draw, Participation, AuditLog],
+      entities: [User, Pot, Draw, Participation, AuditLog, Friend, NotificationPreference, Wallet, PaymentMethod, Withdrawal, Transaction],
       synchronize: process.env.NODE_ENV !== 'production',
       logging: process.env.NODE_ENV === 'development',
     }),
 
     // Register entities
-    TypeOrmModule.forFeature([User, Pot, Draw, Participation, AuditLog]),
+    TypeOrmModule.forFeature([User, Pot, Draw, Participation, AuditLog, Friend, NotificationPreference, Wallet, PaymentMethod, Withdrawal, Transaction]),
+
+    // Feature modules
+    FriendsModule,
+    AdminModule,
 
     // JWT
     JwtModule.register({
@@ -46,7 +61,8 @@ import { DrawsService } from './draws/draws.service';
     PassportModule.register({ defaultStrategy: 'jwt' }),
   ],
 
-  providers: [AuthService, AuditService, DrawsService],
-  exports: [AuthService, AuditService, DrawsService],
+  providers: [AuthService, AuditService, DrawsService, NotificationPreferencesService],
+  controllers: [NotificationPreferencesController],
+  exports: [AuthService, AuditService, DrawsService, NotificationPreferencesService],
 })
 export class AppModule {}
