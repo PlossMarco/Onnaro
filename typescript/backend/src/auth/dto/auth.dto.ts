@@ -1,4 +1,4 @@
-import { IsEmail, IsString, MinLength, Matches } from 'class-validator';
+import { IsEmail, IsString, MinLength, Matches, IsOptional } from 'class-validator';
 
 export class RegisterDto {
   @IsString()
@@ -14,6 +14,10 @@ export class RegisterDto {
     { message: 'Password must contain uppercase, lowercase, digit, and special char' }
   )
   password: string;
+
+  @IsOptional()
+  @IsString()
+  referralCode?: string; // Optional: referral code from invite link
 }
 
 export class LoginDto {

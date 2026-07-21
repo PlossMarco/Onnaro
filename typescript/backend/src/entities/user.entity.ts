@@ -56,6 +56,19 @@ export class User {
   @Column({ type: 'timestamp', nullable: true })
   resetCodeExpiry: Date | null;
 
+  // Referral System
+  @Column({ nullable: true, unique: true, length: 10 })
+  referralCode: string | null; // e.g., "XY2K9J"
+
+  @Column({ type: 'integer', nullable: true })
+  referredByUserId: number | null; // User who referred this user
+
+  @Column({ type: 'timestamp', nullable: true })
+  referralCompletedAt: Date | null; // When referral conditions met (1h + 100 ads)
+
+  @Column({ type: 'integer', default: 0 })
+  totalReferrals: number; // Count of successful referrals
+
   // Relations
   @OneToMany(() => Participation, (p) => p.user)
   participations: Participation[];
