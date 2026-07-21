@@ -28,7 +28,7 @@ export class AddReferralSystem1002 implements MigrationInterface {
       FOREIGN KEY ("referredByUserId") REFERENCES "users"("id")
     `);
 
-    // Create ReferralRewards table
+    // Create ReferralRewards table (with 60/40 revenue split)
     await queryRunner.query(`
       CREATE TABLE "referral_rewards" (
         "id" SERIAL NOT NULL,
@@ -37,10 +37,12 @@ export class AddReferralSystem1002 implements MigrationInterface {
         "status" VARCHAR NOT NULL DEFAULT 'PENDING',
         "sessionMinutes" INTEGER NOT NULL DEFAULT 0,
         "adsWatched" INTEGER NOT NULL DEFAULT 0,
+        "revenueGenerated" NUMERIC(10, 4) NOT NULL DEFAULT 0,
+        "rewardValue" NUMERIC(10, 4) NOT NULL DEFAULT 0,
+        "rewardTickets" NUMERIC(10, 2) NOT NULL DEFAULT 0,
         "createdAt" TIMESTAMP NOT NULL DEFAULT now(),
         "eligibleAt" TIMESTAMP NULL,
         "completedAt" TIMESTAMP NULL,
-        "rewardAmount" NUMERIC(10, 2) NOT NULL DEFAULT 20,
         PRIMARY KEY ("id"),
         FOREIGN KEY ("referrerId") REFERENCES "users"("id"),
         FOREIGN KEY ("referredUserId") REFERENCES "users"("id")

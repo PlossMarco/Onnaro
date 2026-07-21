@@ -157,8 +157,8 @@ export const ReferralCard: React.FC = () => {
       </div>
 
       {/* How It Works */}
-      <div className="mt-6 p-4 bg-white rounded-lg border-l-4 border-info">
-        <h4 className="font-semibold text-gray-800 mb-3">📋 How It Works</h4>
+      <div className="mt-6 p-4 bg-white rounded-lg border-l-4 border-blue-400">
+        <h4 className="font-semibold text-gray-800 mb-3">📋 How It Works (60/40 Revenue Share)</h4>
         <ul className="space-y-2 text-sm text-gray-700">
           <li className="flex items-start gap-2">
             <span className="text-purple-600 font-bold">1.</span>
@@ -166,15 +166,19 @@ export const ReferralCard: React.FC = () => {
           </li>
           <li className="flex items-start gap-2">
             <span className="text-purple-600 font-bold">2.</span>
-            <span>They sign up using your link → you become instant friends</span>
+            <span>They sign up → you become instant friends ✓</span>
           </li>
           <li className="flex items-start gap-2">
             <span className="text-purple-600 font-bold">3.</span>
-            <span>When they watch 100 ads & spend 1 hour in app</span>
+            <span><strong>Fully watch 100 ads</strong> + spend <strong>1 hour</strong> in app</span>
           </li>
           <li className="flex items-start gap-2">
             <span className="text-purple-600 font-bold">4.</span>
-            <span>You get <strong>20 free tickets</strong> 🎉</span>
+            <span>You get <strong>60% of ad-revenue</strong> as tickets 🎉</span>
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="text-blue-600 text-xs">💡</span>
+            <span className="text-xs text-gray-500">100 fully-watched ads ≈ €0.60 revenue → You earn €0.36 ≈ 5 tickets</span>
           </li>
         </ul>
       </div>

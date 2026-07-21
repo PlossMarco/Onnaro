@@ -35,6 +35,13 @@ export class ReferralReward {
   @Column({ type: 'integer', default: 0 })
   adsWatched: number; // Total ads watched
 
+  // Revenue tracking (new: 60/40 split)
+  @Column({ type: 'decimal', precision: 10, scale: 4, default: 0 })
+  revenueGenerated: number; // Total € earned by referred user from ads
+
+  @Column({ type: 'decimal', precision: 10, scale: 4, default: 0 })
+  rewardValue: number; // € value of reward (60% of revenue)
+
   @Column({ type: 'timestamp' })
   createdAt: Date;
 
@@ -44,8 +51,8 @@ export class ReferralReward {
   @Column({ type: 'timestamp', nullable: true })
   completedAt: Date | null; // When reward was distributed
 
-  @Column({ type: 'decimal', precision: 10, scale: 2, default: 20 })
-  rewardAmount: number; // Tickets to award referrer
+  @Column({ type: 'decimal', precision: 10, scale: 2, default: 0 })
+  rewardTickets: number; // Calculated from rewardValue (rewardValue / ticketPrice)
 
   @ManyToOne(() => User)
   referrer: User;
