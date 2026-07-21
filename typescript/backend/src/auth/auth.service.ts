@@ -25,6 +25,7 @@ export class AuthService {
     name: string,
     email: string,
     password: string,
+    referralCode?: string,
   ): Promise<{ user: User; accessToken: string }> {
     // Validate password
     const passwordError = PasswordRules.validate(password);
@@ -63,6 +64,10 @@ export class AuthService {
     });
 
     const savedUser = await this.usersRepository.save(user);
+
+    // Handle referral signup if code provided
+    // TODO: Call ReferralsService.handleReferralSignup(referralCode, savedUser.id)
+    // (avoid circular dependency by doing this in controller or separate flow)
 
     // Log success
     await this.auditService.logEvent('REGISTER', savedUser.id, `success - email: ${email}`);

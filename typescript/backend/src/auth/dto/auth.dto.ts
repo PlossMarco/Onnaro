@@ -18,6 +18,10 @@ export class RegisterDto {
   @IsOptional()
   @IsString()
   referralCode?: string; // Optional: referral code from invite link
+
+  @IsOptional()
+  @IsString()
+  recaptchaToken?: string; // reCAPTCHA v3 token for bot verification
 }
 
 export class LoginDto {
