@@ -4,6 +4,9 @@ import { Repository } from 'typeorm';
 import { User } from '../entities/user.entity';
 import { Draw } from '../entities/draw.entity';
 import { Participation } from '../entities/participation.entity';
+import { AnalyticsEvent, AnalyticsEventPayload } from './analytics.events';
+import { CacheService } from '../services/cache.service';
+import { CacheStrategy, CacheKeys } from '../services/cache-strategies';
 
 export interface UserAnalytics {
   totalUsers: number;
@@ -27,6 +30,8 @@ export interface UserStats {
 @Injectable()
 export class AnalyticsService {
   private readonly logger = new Logger(AnalyticsService.name);
+  private eventQueue: AnalyticsEventPayload[] = [];
+  private flushInterval = 30000; // Flush every 30s
 
   constructor(
     @InjectRepository(User)
@@ -35,7 +40,62 @@ export class AnalyticsService {
     private drawsRepository: Repository<Draw>,
     @InjectRepository(Participation)
     private participationsRepository: Repository<Participation>,
-  ) {}
+    private cacheService: CacheService,
+  ) {
+    this.startEventFlush();
+  }
+
+  /**
+   * Track an analytics event
+   */
+  async trackEvent(payload: AnalyticsEventPayload): Promise<void> {
+    try {
+      payload.timestamp = payload.timestamp || new Date();
+      this.eventQueue.push(payload);
+
+      // Auto-flush for critical events
+      if (
+        [
+          AnalyticsEvent.USER_REGISTERED,
+          AnalyticsEvent.DRAW_WON,
+          AnalyticsEvent.WITHDRAWAL_COMPLETED,
+        ].includes(payload.eventType)
+      ) {
+        await this.flushEvents();
+      }
+
+      // Invalidate relevant caches
+      if (payload.userId) {
+        await this.cacheService.invalidate(CacheKeys.userEvents(payload.userId));
+      }
+    } catch (error) {
+      this.logger.error('Failed to track event:', error);
+    }
+  }
+
+  /**
+   * Flush queued events to persistence layer
+   */
+  private async flushEvents(): Promise<void> {
+    if (this.eventQueue.length === 0) return;
+
+    try {
+      const batch = this.eventQueue.splice(0, this.eventQueue.length);
+      // TODO: Send to analytics service (Mixpanel, Amplitude, custom DB, etc.)
+      this.logger.debug(`Flushed ${batch.length} analytics events`);
+    } catch (error) {
+      this.logger.error('Failed to flush analytics events:', error);
+      // Re-queue on failure
+      this.eventQueue = this.eventQueue.concat(this.eventQueue);
+    }
+  }
+
+  /**
+   * Start periodic event flush
+   */
+  private startEventFlush(): void {
+    setInterval(() => this.flushEvents(), this.flushInterval);
+  }
 
   async getGlobalAnalytics(): Promise<UserAnalytics> {
     try {
