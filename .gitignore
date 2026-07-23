@@ -361,3 +361,41 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# ---------------------------------------------------------------
+# Node / TypeScript / React Native — Alea (ab 2026-07)
+# ---------------------------------------------------------------
+
+# Build-Ausgaben (werden im Dockerfile aus src/ neu gebaut)
+dist/
+build/
+*.tsbuildinfo
+
+# Umgebungsvariablen — enthalten Zugangsdaten, gehoeren nie ins Repo
+.env
+.env.*
+!.env*.example
+
+# Lokale Datenbanken
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Expo / React Native
+.expo/
+.expo-shared/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+web-build/
+
+# Logs & Caches
+*.log
+npm-debug.log*
+yarn-error.log*
+.cache/
+coverage/
