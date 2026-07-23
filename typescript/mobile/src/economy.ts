@@ -6,7 +6,7 @@
  * applies the same rate for display.
  */
 export const TICKET_VALUE_EUR = parseFloat(
-  process.env.EXPO_PUBLIC_TICKET_VALUE_EUR || '0.001',
+  process.env.EXPO_PUBLIC_TICKET_VALUE_EUR || '0.0015',
 );
 
 /** Format a ticket amount as the prize money it represents. */

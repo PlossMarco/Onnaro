@@ -2,32 +2,48 @@
  * Economic constants for the ticket system.
  *
  * Tickets are the only currency users ever earn — they are never sold.
- * The single revenue source is rewarded video (AdMob).
+ * The single revenue source is rewarded video (AdMob). Prize money can
+ * therefore never exceed ad revenue, which binds everything below into one
+ * equation:
  *
- * The balance that governs the reward curve:
+ *   tickets per view × TICKET_VALUE_EUR  =  revenue per view × payout ratio
  *
- *   One ad view earns AD_CPM_EUR / 1000 = €0.006.
- *   One ticket costs TICKET_VALUE_EUR = €0.001 in prize money.
- *   So one ad finances 6 tickets.
+ * Three of those are chosen, the fourth follows. What is chosen:
  *
- * A doubling cycle over n ads mints 2^n - 1 tickets and finances 6n, so it
- * can repeat indefinitely while 2^n - 1 <= 6n:
+ *   VIDEO_CYCLE_LENGTH = 4  → 15 tickets per 4 views = 3.75 per view
+ *   login bonus             → 8 tickets per 7 days = 1.14 per day
+ *   TICKET_VALUE_EUR        → €0.0015, decided 2026-07-23
  *
- *   n = 3 →  7 minted vs 18 financed → 39 % payout ratio
- *   n = 4 → 15 minted vs 24 financed → 62 % payout ratio   ← chosen
- *   n = 5 → 31 minted vs 30 financed → 103 %, no longer covered
- *   n = 6 → 63 minted vs 36 financed → 175 %
+ * At the extrapolated German CPM of €8.50 that lands on a 69 % payout
+ * ratio: a user watching 8 videos a day earns €0.068 and mints 31.14
+ * tickets worth €0.047 in prize money.
  *
- * Four steps is therefore the longest cycle that stays solvent when it runs
- * permanently, which is why there is no daily cap: every cycle pays for
- * itself. Changing VIDEO_CYCLE_LENGTH without redoing this arithmetic will
- * break that property.
+ * The cycle also has to finance itself on its own, or repeating it would
+ * drain the pot. One view finances AD_REVENUE_PER_VIEW_EUR / TICKET_VALUE_EUR
+ * tickets; a cycle over n views mints 2^n - 1 and must stay below that.
+ * At the conservative CPM of 6 one view finances 4 tickets:
+ *
+ *   n = 3 →  7 minted vs 12 financed → 58 %
+ *   n = 4 → 15 minted vs 16 financed → 94 %   ← chosen, still covered
+ *   n = 5 → 31 minted vs 20 financed → 155 %
+ *
+ * So four steps remains the longest cycle that survives repetition even on
+ * the pessimistic CPM, which is why there is no daily cap. Raising
+ * VIDEO_CYCLE_LENGTH or TICKET_VALUE_EUR without redoing this arithmetic
+ * breaks that property — ticket.rules.spec.ts guards it.
+ *
+ * CAUTION on the CPM. The last measured figure for Germany / Android /
+ * rewarded is $6.46 (Statista, June 2023) ≈ €5.94. The break-even CPM at
+ * €0.0015 per ticket is €5.84, so the margin against that measurement is
+ * thin. AD_CPM stays at the conservative 6 for that reason. Replace it with
+ * the real number from AdMob as soon as live impressions exist; if it comes
+ * in below €5.84, TICKET_VALUE_EUR has to come down with it.
  */
 
 /** Prize money one ticket represents, in euros. */
-export const TICKET_VALUE_EUR = parseFloat(process.env.TICKET_VALUE_EUR || '0.001');
+export const TICKET_VALUE_EUR = parseFloat(process.env.TICKET_VALUE_EUR || '0.0015');
 
-/** Ad revenue per 1000 impressions, in euros. */
+/** Ad revenue per 1000 impressions, in euros. Conservative — see note above. */
 export const AD_CPM_EUR = parseFloat(process.env.AD_CPM || '6');
 
 /** Ad revenue for a single view, in euros. */

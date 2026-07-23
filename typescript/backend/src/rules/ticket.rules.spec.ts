@@ -105,8 +105,9 @@ describe('video reward economics', () => {
     const liability = minted * TICKET_VALUE_EUR;
     const revenue = VIDEO_CYCLE_LENGTH * AD_REVENUE_PER_VIEW_EUR;
 
-    // Guards config/economy.ts: raising VIDEO_CYCLE_LENGTH to 5 makes a cycle
-    // mint 31 tickets against 30 tickets' worth of revenue and fails here.
+    // Guards config/economy.ts. At the current constants a cycle mints 15
+    // tickets against 16 tickets' worth of revenue — 6 % headroom, so this
+    // fails on any rise in VIDEO_CYCLE_LENGTH or TICKET_VALUE_EUR.
     expect(liability).toBeLessThanOrEqual(revenue);
   });
 });
