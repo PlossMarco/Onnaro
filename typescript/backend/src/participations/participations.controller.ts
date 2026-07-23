@@ -30,14 +30,16 @@ export class ParticipationsController {
     const userId = req.user.sub;
     const { potId, stake } = body;
 
-    // Validation
-    if (!potId || stake < 1 || stake > 5) {
+    // Validation — there is no upper bound: a user may stake as many of their
+    // tickets on as many pots as they like, as often as they like. Staking
+    // more is self-balancing, since the stake is what funds the prize.
+    if (!potId || stake < 1) {
       await this.auditService.logEvent(
         'STAKE',
         userId,
         `failed - invalid stake amount: ${stake}`,
       );
-      throw new Error('Invalid stake amount (1-5 allowed)');
+      throw new Error('Invalid stake amount (must be at least 1)');
     }
 
     // Load user
@@ -57,18 +59,13 @@ export class ParticipationsController {
       throw new Error('Pot not found');
     }
 
-    // Check for existing stake
+    // An existing stake is topped up rather than rejected — the composite key
+    // (userId, potId) allows only one row per user and pot, so repeat stakes
+    // accumulate into it. The draw weights by the total, so this is equivalent
+    // to having staked the sum in one go.
     const existingStake = await this.participationsRepository.findOne({
       where: { userId, potId },
     });
-    if (existingStake) {
-      await this.auditService.logEvent(
-        'STAKE',
-        userId,
-        `failed - already staked on this pot`,
-      );
-      throw new Error('Already staked on this pot');
-    }
 
     // RE-CHECK tickets (race condition prevention)
     user = await this.usersRepository.findOne({ where: { id: userId } });
@@ -91,18 +88,17 @@ export class ParticipationsController {
     pot.prize += stake;
     await this.potsRepository.save(pot);
 
-    const participation = this.participationsRepository.create({
-      userId,
-      potId,
-      stake,
-    });
+    const participation =
+      existingStake ??
+      this.participationsRepository.create({ userId, potId, stake: 0 });
+    participation.stake += stake;
     const saved = await this.participationsRepository.save(participation);
 
     // Log
     await this.auditService.logEvent(
       'STAKE',
       userId,
-      `success - pot_id: ${potId}, stake: ${stake}`,
+      `success - pot_id: ${potId}, stake: ${stake}, total: ${participation.stake}`,
     );
 
     return saved;

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, Alert, TextInput } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuthStore } from '../../src/store/auth.store';
@@ -48,11 +48,6 @@ export default function StakeScreen() {
   const handlePlaceStake = async () => {
     if (!selectedPot || !user) return;
 
-    if (stakes.some((s) => s.potId === selectedPot.id)) {
-      Alert.alert('Hinweis', 'Auf diesen Pot hast du bereits gesetzt');
-      return;
-    }
-
     if (user.tickets < stakeAmount) {
       Alert.alert('Hinweis', 'Nicht genug Tickets');
       return;
@@ -71,8 +66,14 @@ export default function StakeScreen() {
   };
 
   const userStakesMap = new Map(stakes.map((s) => [s.potId, s.stake]));
+  const availableTickets = Math.floor(user?.tickets ?? 0);
   const remaining = (user?.tickets ?? 0) - stakeAmount;
   const canStake = (user?.tickets ?? 0) >= stakeAmount;
+
+  // Schnellwahl: gaengige Betraege bis zum Bestand, plus der Bestand selbst
+  const quickAmounts = Array.from(
+    new Set([1, 5, 10, 25, availableTickets].filter((n) => n >= 1 && n <= availableTickets)),
+  ).sort((a, b) => a - b);
 
   return (
     <LinearGradient colors={['#0A1020', '#0D1526']} style={{ flex: 1 }}>
@@ -129,14 +130,44 @@ export default function StakeScreen() {
             </Text>
 
             <Text className="text-muted text-xs mb-2">Tickets to Stake</Text>
+
+            {/* Freie Eingabe — es gibt keine Obergrenze ausser dem eigenen
+                Bestand. Die Schnellwahl deckt die haeufigen Faelle ab. */}
+            <View className="flex-row items-center gap-2 mb-3">
+              <TouchableOpacity
+                onPress={() => setStakeAmount((n) => Math.max(1, n - 1))}
+                className="w-12 h-12 rounded-xl items-center justify-center bg-navy-soft border border-surface-border"
+              >
+                <Ionicons name="remove" size={20} color="#8A93A6" />
+              </TouchableOpacity>
+
+              <TextInput
+                value={String(stakeAmount)}
+                onChangeText={(text) => {
+                  const parsed = parseInt(text.replace(/[^0-9]/g, ''), 10);
+                  setStakeAmount(Number.isNaN(parsed) ? 1 : Math.max(1, parsed));
+                }}
+                keyboardType="number-pad"
+                selectTextOnFocus
+                className="flex-1 h-12 rounded-xl bg-navy-soft border border-surface-border text-white text-center text-lg font-bold"
+              />
+
+              <TouchableOpacity
+                onPress={() => setStakeAmount((n) => n + 1)}
+                className="w-12 h-12 rounded-xl items-center justify-center bg-navy-soft border border-surface-border"
+              >
+                <Ionicons name="add" size={20} color="#8A93A6" />
+              </TouchableOpacity>
+            </View>
+
             <View className="flex-row gap-2 mb-4">
-              {[1, 2, 3, 4, 5].map((num) => {
+              {quickAmounts.map((num) => {
                 const active = stakeAmount === num;
                 return (
                   <TouchableOpacity
                     key={num}
                     onPress={() => setStakeAmount(num)}
-                    className="flex-1 py-3 rounded-xl items-center"
+                    className="flex-1 py-2.5 rounded-xl items-center"
                     style={{
                       backgroundColor: active ? '#E0A33E' : '#0D1526',
                       borderWidth: 1,
@@ -144,10 +175,10 @@ export default function StakeScreen() {
                     }}
                   >
                     <Text
-                      className="font-bold"
+                      className="font-bold text-xs"
                       style={{ color: active ? '#0A1020' : '#8A93A6' }}
                     >
-                      {num}
+                      {num === availableTickets ? 'Alle' : num}
                     </Text>
                   </TouchableOpacity>
                 );
