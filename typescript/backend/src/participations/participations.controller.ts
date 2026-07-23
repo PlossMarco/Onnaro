@@ -85,6 +85,9 @@ export class ParticipationsController {
     user.tickets -= stake;
     await this.usersRepository.save(user);
 
+    // pot.prize is denominated in tickets, not euros. It is converted once at
+    // draw time (see DrawsService) so that accumulating small stakes does not
+    // lose precision against the two decimal places of a currency column.
     pot.prize += stake;
     await this.potsRepository.save(pot);
 

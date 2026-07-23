@@ -37,7 +37,7 @@ All notable changes to AppGlückspot are documented here.
 - **HomePage Redesign**: 
   - Prominent pot cards with countdown timers
   - Watch ads button with clear visual feedback
-  - Ticket status bar (my tickets, earned today, ads left)
+  - Ticket status bar (my tickets, login streak, earned today)
   - Admin link for advanced users
 
 ### 🔧 Architecture & Code Quality

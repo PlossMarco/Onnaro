@@ -154,8 +154,8 @@ export default function HomeScreen() {
           <StatItem
             icon="gift-outline"
             color="#8B5CF6"
-            value={String(user?.videoStreakCount ?? 0)}
-            label="Video Streak"
+            value={user?.ticketsEarnedToday?.toFixed(0) ?? '0'}
+            label="Earned Today"
           />
         </View>
       </ScrollView>

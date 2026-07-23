@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Pot } from '../types';
+import { formatTicketsAsEur } from '../economy';
 
 interface PotCardProps {
   pot: Pot;
@@ -64,7 +65,7 @@ export default function PotCard({ pot }: PotCardProps) {
       </View>
 
       <Text className="text-2xl font-bold mb-3" style={{ color: style.color }} numberOfLines={1}>
-        €{pot.prize.toFixed(2)}
+        {formatTicketsAsEur(pot.prize)}
       </Text>
 
       <View className="flex-row items-center">

@@ -40,9 +40,14 @@ export interface User {
   consecutiveLoginDays: number;
   lastLoginDate: string | null;
 
-  // Video stacking
+  // Video stacking — videoStreakCount is videos watched today; the position
+  // in the doubling cycle is derived from it.
   videoStreakCount: number;
   lastVideoWatchDate: string | null;
+
+  // Tickets earned today across all sources
+  ticketsEarnedToday: number;
+  ticketsEarnedDate: string | null;
 
   // Referrals
   referralCode: string | null;

@@ -1,3 +1,4 @@
+import * as bcrypt from 'bcrypt';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { JwtService } from '@nestjs/jwt';
@@ -86,10 +87,13 @@ describe('AuthService', () => {
 
   describe('login', () => {
     it('should login successfully', async () => {
+      // Has to be a real hash — the service runs bcrypt.compare against it,
+      // and the placeholder that stood here made this test fail from the day
+      // it was written.
       const user = {
         id: 1,
         name: 'test',
-        password: '$2b$10$...hashed...',
+        password: await bcrypt.hash('TestPass123!', 10),
       };
       mockUsersRepository.findOne.mockResolvedValue(user);
       mockUsersRepository.save.mockResolvedValue(user);

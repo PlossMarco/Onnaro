@@ -6,6 +6,7 @@ import { Pot } from '../entities/pot.entity';
 import { Participation } from '../entities/participation.entity';
 import { DrawRules } from '../rules/draw.rules';
 import { AuditService } from '../audit/audit.service';
+import { ticketsToEur } from '../config/economy';
 
 @Injectable()
 export class DrawsService {
@@ -50,8 +51,11 @@ export class DrawsService {
       return null;
     }
 
-    // Snapshot before the pot is reset below — the audit entry needs the real amount
-    const payoutAmount = pot.prize;
+    // pot.prize accumulates staked tickets, not euros — converting once here
+    // keeps the running total exact instead of rounding every single stake.
+    // Snapshot before the pot is reset below; the audit entry needs the amount.
+    const payoutTickets = pot.prize;
+    const payoutAmount = ticketsToEur(payoutTickets);
 
     const draw = this.drawsRepository.create({
       potId,
@@ -79,7 +83,7 @@ export class DrawsService {
     await this.auditService.logEvent(
       'DRAW',
       winner.userId,
-      `winner_id: ${winner.userId}, pot_id: ${potId}, payout: ${payoutAmount}`,
+      `winner_id: ${winner.userId}, pot_id: ${potId}, payout: ${payoutAmount} EUR (${payoutTickets} tickets)`,
     );
 
     return savedDraw;

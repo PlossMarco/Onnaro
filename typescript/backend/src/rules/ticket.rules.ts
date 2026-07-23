@@ -1,13 +1,16 @@
 import { User } from '../entities/user.entity';
+import { VIDEO_CYCLE_LENGTH } from '../config/economy';
 
 /**
  * Ticket Stacking Rules
- * - Video 1: 1 ticket (2^0)
- * - Video 2: 2 tickets (2^1)
- * - Video 3: 4 tickets (2^2)
- * - Video 4: 8 tickets (2^3)
- * - Video 5: 16 tickets (2^4)
- * - Resets daily
+ *
+ * Watching video ads pays out in a repeating doubling cycle:
+ *   Video 1: 1 ticket, 2: 2, 3: 4, 4: 8, 5: 1 again, 6: 2, …
+ *
+ * The cycle runs permanently — there is no daily cap. Four steps mint 15
+ * tickets against 24 tickets' worth of ad revenue, so every cycle covers
+ * itself no matter how often it repeats. See config/economy.ts for the
+ * arithmetic; the cycle length must not be raised without redoing it.
  */
 export class TicketRules {
   static awardVideoTickets(user: User): number {
@@ -16,30 +19,42 @@ export class TicketRules {
       ? new Date(user.lastVideoWatchDate).toDateString()
       : null;
 
-    // Check if it's a new day
-    const isDifferentDay = lastWatchDate !== today;
-
-    if (isDifferentDay) {
-      // Reset counter to 0 for new day
+    // videoStreakCount counts the videos watched today, so it restarts at
+    // midnight and every user begins the day on the cheapest cycle step.
+    if (lastWatchDate !== today) {
       user.videoStreakCount = 0;
     }
 
-    // Increment streak (1-5)
     user.videoStreakCount += 1;
 
-    // Calculate exponential reward: 2^(count-1)
-    // 1→1, 2→2, 3→4, 4→8, 5→16
-    const ticketsToAward = Math.pow(2, user.videoStreakCount - 1);
+    // Position within the current cycle: 1 → 2 → 3 → 4 → 1 → …
+    const cyclePosition = ((user.videoStreakCount - 1) % VIDEO_CYCLE_LENGTH) + 1;
+    const ticketsToAward = Math.pow(2, cyclePosition - 1);
 
-    // Cap at 5 videos per day
-    if (user.videoStreakCount > 5) {
-      user.videoStreakCount = 0; // Reset for next day
-    }
-
-    // Update last watch date
     user.lastVideoWatchDate = new Date();
+    TicketRules.addToDailyTotal(user, ticketsToAward);
 
     return ticketsToAward;
+  }
+
+  /**
+   * Running total of everything earned today, across all sources. Drives the
+   * "Earned Today" tile. Tracked on its own date because the video and login
+   * paths each carry their own timestamp and would otherwise clear the
+   * other's contribution.
+   */
+  private static addToDailyTotal(user: User, tickets: number): void {
+    const today = new Date().toDateString();
+    const trackedDay = user.ticketsEarnedDate
+      ? new Date(user.ticketsEarnedDate).toDateString()
+      : null;
+
+    if (trackedDay !== today) {
+      user.ticketsEarnedToday = 0;
+    }
+
+    user.ticketsEarnedToday += tickets;
+    user.ticketsEarnedDate = new Date();
   }
 
   static awardLoginBonus(user: User): number {
@@ -76,6 +91,7 @@ export class TicketRules {
 
     // Update last login date
     user.lastLoginDate = new Date();
+    TicketRules.addToDailyTotal(user, ticketsToAward);
 
     return ticketsToAward;
   }

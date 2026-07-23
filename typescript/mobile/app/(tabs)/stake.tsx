@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useAuthStore } from '../../src/store/auth.store';
 import { client } from '../../src/api/client';
 import { Pot, Participation } from '../../src/types';
+import { formatTicketsAsEur } from '../../src/economy';
 
 const POT_COLORS: Record<string, string> = {
   TAG: '#2FBF71',
@@ -105,7 +106,7 @@ export default function StakeScreen() {
                       {POT_LABELS[pot.runtime] ?? pot.name}
                     </Text>
                     <Text className="text-lg font-bold" style={{ color }}>
-                      €{pot.prize.toFixed(2)}
+                      {formatTicketsAsEur(pot.prize)}
                     </Text>
                   </View>
                 </View>
@@ -210,7 +211,7 @@ export default function StakeScreen() {
                   <View className="items-end">
                     <Text className="text-muted text-[11px]">Prize Pool</Text>
                     <Text className="text-lg font-bold" style={{ color }}>
-                      €{stake.pot?.prize.toFixed(2)}
+                      {formatTicketsAsEur(stake.pot?.prize ?? 0)}
                     </Text>
                   </View>
                 </View>

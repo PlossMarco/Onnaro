@@ -45,12 +45,22 @@ export class User {
   @Column({ type: TIMESTAMP, nullable: true })
   lastLoginDate: Date | null;
 
-  // Video Stacking
+  // Video Stacking — videoStreakCount is the number of videos watched today;
+  // the position in the doubling cycle is derived from it (see TicketRules).
   @Column({ default: 0 })
   videoStreakCount: number;
 
   @Column({ type: TIMESTAMP, nullable: true })
   lastVideoWatchDate: Date | null;
+
+  // Tickets earned today across all sources, for the "Earned Today" tile.
+  // Carries its own date because videos and login bonuses each move only
+  // their own timestamp.
+  @Column({ type: 'decimal', precision: 10, scale: 2, default: 0, transformer: decimalTransformer })
+  ticketsEarnedToday: number;
+
+  @Column({ type: TIMESTAMP, nullable: true })
+  ticketsEarnedDate: Date | null;
 
   // Password Reset
   @Exclude()

@@ -16,6 +16,10 @@ export class ReferralsService {
   private readonly SESSION_MINUTES_REQUIRED = 60;
   private readonly CPM_VALUE = parseFloat(process.env.AD_CPM || '6'); // Cost per 1000 impressions
   private readonly REFERRAL_REVENUE_SPLIT = 0.6; // 60% to referrer, 40% to platform
+  // NOTE: inconsistent with TICKET_VALUE_EUR (€0.001) in config/economy.ts.
+  // At €0.07 a completed referral converts to 5 tickets, at €0.001 it would be
+  // 360. Left as is pending a decision — if 360 is too generous the lever is
+  // REFERRAL_REVENUE_SPLIT below, not the exchange rate.
   private readonly TICKET_VALUE = parseFloat(process.env.TICKET_VALUE || '0.07'); // € per ticket
 
   constructor(
