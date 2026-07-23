@@ -11,6 +11,7 @@ interface PushNotification {
 
 class NotificationsService {
   private expoPushToken: string | null = null;
+  private responseSubscription: Notifications.EventSubscription | null = null;
 
   async initialize(): Promise<void> {
     if (!Device.isDevice) {
@@ -60,21 +61,30 @@ class NotificationsService {
   }
 
   private setupNotificationHandlers(): void {
-    // Handle notification when app is foreground
+    // Handle notification when app is foreground. shouldShowAlert is
+    // deprecated — banner and list are now decided separately.
     Notifications.setNotificationHandler({
       handleNotification: async () => ({
-        shouldShowAlert: true,
+        shouldShowBanner: true,
+        shouldShowList: true,
         shouldPlaySound: true,
         shouldSetBadge: true,
       }),
     });
 
     // Handle notification when user taps on it
-    const subscription = Notifications.addNotificationResponseListener((response) => {
-      this.handleNotificationResponse(response);
-    });
+    this.responseSubscription?.remove();
+    this.responseSubscription = Notifications.addNotificationResponseReceivedListener(
+      (response) => {
+        this.handleNotificationResponse(response);
+      },
+    );
+  }
 
-    return () => subscription.remove();
+  /** Detach the tap handler, e.g. on logout. */
+  teardown(): void {
+    this.responseSubscription?.remove();
+    this.responseSubscription = null;
   }
 
   private handleNotificationResponse(response: Notifications.NotificationResponse): void {
@@ -82,6 +92,10 @@ class NotificationsService {
     const data = notification.request.content.data;
 
     console.log('Notification response:', data);
+
+    if (!data) {
+      return;
+    }
 
     // Handle deep linking based on notification type
     if (data.type === 'draw_result') {
@@ -106,6 +120,7 @@ class NotificationsService {
         badge: 1,
       },
       trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
         seconds: 1,
       },
     });

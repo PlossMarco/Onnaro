@@ -4,7 +4,7 @@ import { useAuthStore } from '../../src/store/auth.store';
 import { client } from '../../src/api/client';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { Friend, NotificationPreference } from '../../src/types';
+import { User, NotificationPreference } from '../../src/types';
 
 const PROFILE_TABS = [
   { key: 'profile', icon: 'person' },
@@ -29,7 +29,8 @@ export default function ProfileScreen() {
   const [loading, setLoading] = useState(false);
 
   // Friends
-  const [friends, setFriends] = useState<Friend[]>([]);
+  // GET /api/friends maps the join rows to the befriended users themselves
+  const [friends, setFriends] = useState<User[]>([]);
   const [friendUserId, setFriendUserId] = useState('');
   const [friendsLoading, setFriendsLoading] = useState(false);
 
@@ -66,7 +67,7 @@ export default function ProfileScreen() {
   const loadFriends = async () => {
     try {
       setFriendsLoading(true);
-      const data = await client.get('/api/friends');
+      const data = await client.get<User[]>('/api/friends');
       setFriends(data);
     } catch (err) {
       Alert.alert('Error', 'Failed to load friends');
@@ -392,8 +393,8 @@ export default function ProfileScreen() {
             friends.map((friend) => (
               <View key={friend.id} className="bg-surface p-3 rounded-lg mb-2 flex-row justify-between items-center">
                 <View>
-                  <Text className="text-white font-bold">{friend.friend?.name || 'Unknown'}</Text>
-                  <Text className="text-xs text-muted">ID: {friend.friendId}</Text>
+                  <Text className="text-white font-bold">{friend.name}</Text>
+                  <Text className="text-xs text-muted">ID: {friend.id}</Text>
                 </View>
                 <TouchableOpacity
                   onPress={() => handleRemoveFriend(friend.id)}
