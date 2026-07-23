@@ -36,21 +36,27 @@ export default function AuthScreen() {
   };
 
   return (
-    <ScrollView className="flex-1 bg-slate-900 p-4">
-      <View className="mt-20 mb-8">
-        <Text className="text-4xl font-bold text-white text-center">🎰</Text>
-        <Text className="text-3xl font-bold text-white text-center mt-4">AppGlückspot</Text>
-        <Text className="text-slate-400 text-center mt-2">Lottery & Drawings</Text>
+    <ScrollView className="flex-1 bg-navy p-4">
+      <View className="mt-20 mb-8 items-center">
+        <View className="w-16 h-16 rounded-full bg-gold items-center justify-center mb-4">
+          <Text className="text-3xl">🪙</Text>
+        </View>
+        <Text className="text-4xl font-bold text-gold-light" style={{ letterSpacing: 6 }}>
+          ALEA
+        </Text>
+        <Text className="text-muted text-center mt-3">
+          Watch. Collect. <Text className="text-gold font-bold">Win.</Text>
+        </Text>
       </View>
 
-      <View className="bg-slate-800 rounded-lg p-6 space-y-4">
+      <View className="bg-surface rounded-lg p-6 space-y-4">
         {mode === 'register' && (
           <TextInput
             placeholder="Name"
             placeholderTextColor="#94a3b8"
             value={name}
             onChangeText={setName}
-            className="bg-slate-700 text-white p-4 rounded text-base"
+            className="bg-surface text-white p-4 rounded text-base"
           />
         )}
 
@@ -60,7 +66,7 @@ export default function AuthScreen() {
           value={email}
           onChangeText={setEmail}
           keyboardType="email-address"
-          className="bg-slate-700 text-white p-4 rounded text-base"
+          className="bg-surface text-white p-4 rounded text-base"
         />
 
         <TextInput
@@ -69,21 +75,21 @@ export default function AuthScreen() {
           value={password}
           onChangeText={setPassword}
           secureTextEntry
-          className="bg-slate-700 text-white p-4 rounded text-base"
+          className="bg-surface text-white p-4 rounded text-base"
         />
 
         <TouchableOpacity
           onPress={mode === 'login' ? handleLogin : handleRegister}
           disabled={loading}
-          className={`p-4 rounded ${loading ? 'bg-slate-600' : 'bg-blue-600'}`}
+          className={`p-4 rounded ${loading ? 'bg-navy-soft' : 'bg-gold'}`}
         >
-          <Text className="text-white font-bold text-center text-lg">
+          <Text className="text-navy font-bold text-center text-lg">
             {loading ? 'Loading...' : mode === 'login' ? 'Login' : 'Register'}
           </Text>
         </TouchableOpacity>
 
         <TouchableOpacity onPress={() => setMode(mode === 'login' ? 'register' : 'login')}>
-          <Text className="text-blue-400 text-center">
+          <Text className="text-gold text-center">
             {mode === 'login' ? "Don't have account? Register" : 'Already have account? Login'}
           </Text>
         </TouchableOpacity>

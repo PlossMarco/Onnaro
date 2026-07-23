@@ -1,8 +1,10 @@
+import { TIMESTAMP, decimalTransformer } from './column-types';
 import {
   Entity,
   PrimaryGeneratedColumn,
   Column,
   ManyToOne,
+  JoinColumn,
   CreateDateColumn,
 } from 'typeorm';
 import { User } from './user.entity';
@@ -19,17 +21,20 @@ export class Draw {
   @Column()
   userId: number; // Winner
 
-  @Column({ type: 'decimal', precision: 10, scale: 2 })
+  @Column({ type: 'decimal', precision: 10, scale: 2, transformer: decimalTransformer })
   payout: number; // Prize amount
 
-  @Column({ type: 'timestamp' })
+  @Column({ type: TIMESTAMP })
   drawing: Date; // When draw happened
 
-  // Relations
+  // Relations — JoinColumn binds them to the existing id columns above,
+  // otherwise TypeORM adds a second, never-populated "winnerId" column.
   @ManyToOne(() => User, (u) => u.winsAsWinner)
+  @JoinColumn({ name: 'userId' })
   winner: User;
 
   @ManyToOne(() => Pot, (p) => p.draws)
+  @JoinColumn({ name: 'potId' })
   pot: Pot;
 
   @CreateDateColumn()

@@ -1,3 +1,5 @@
+import { TIMESTAMP, decimalTransformer } from './column-types';
+import { Exclude } from 'class-transformer';
 import {
   Entity,
   PrimaryGeneratedColumn,
@@ -26,10 +28,11 @@ export class User {
   @Column({ unique: true })
   email: string;
 
+  @Exclude()
   @Column()
-  password: string; // BCrypt hash
+  password: string; // BCrypt hash — never serialized into API responses
 
-  @Column({ type: 'decimal', precision: 10, scale: 2, default: 0 })
+  @Column({ type: 'decimal', precision: 10, scale: 2, default: 0, transformer: decimalTransformer })
   tickets: number;
 
   @Column({ default: true })
@@ -39,21 +42,23 @@ export class User {
   @Column({ default: 0 })
   consecutiveLoginDays: number;
 
-  @Column({ type: 'timestamp', nullable: true })
+  @Column({ type: TIMESTAMP, nullable: true })
   lastLoginDate: Date | null;
 
   // Video Stacking
   @Column({ default: 0 })
   videoStreakCount: number;
 
-  @Column({ type: 'timestamp', nullable: true })
+  @Column({ type: TIMESTAMP, nullable: true })
   lastVideoWatchDate: Date | null;
 
   // Password Reset
+  @Exclude()
   @Column({ nullable: true })
-  resetCode: string | null; // BCrypt hash
+  resetCode: string | null; // BCrypt hash — never serialized into API responses
 
-  @Column({ type: 'timestamp', nullable: true })
+  @Exclude()
+  @Column({ type: TIMESTAMP, nullable: true })
   resetCodeExpiry: Date | null;
 
   // Referral System
@@ -63,7 +68,7 @@ export class User {
   @Column({ type: 'integer', nullable: true })
   referredByUserId: number | null; // User who referred this user
 
-  @Column({ type: 'timestamp', nullable: true })
+  @Column({ type: TIMESTAMP, nullable: true })
   referralCompletedAt: Date | null; // When referral conditions met (1h + 100 ads)
 
   @Column({ type: 'integer', default: 0 })

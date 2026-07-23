@@ -1,13 +1,11 @@
 {
-  "extends": "expo/tsconfig",
+  "extends": "expo/tsconfig.base",
   "compilerOptions": {
     "strict": true,
     "esModuleInterop": true,
-    "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "moduleResolution": "node",
     "allowSyntheticDefaultImports": true,
     "jsx": "react-native"
   }

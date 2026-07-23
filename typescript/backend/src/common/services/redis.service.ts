@@ -16,8 +16,13 @@ export class RedisService {
       },
     });
 
+    // Only log the first failure — a down Redis retries forever and would flood the log
+    let errorLogged = false;
     this.redis.on('error', (err) => {
-      this.logger.error('Redis connection error:', err);
+      if (!errorLogged) {
+        errorLogged = true;
+        this.logger.error('Redis connection error (further errors suppressed):', err.message);
+      }
     });
   }
 

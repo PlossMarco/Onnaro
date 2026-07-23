@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Pot } from '../types';
 
@@ -7,65 +8,72 @@ interface PotCardProps {
   pot: Pot;
 }
 
+const POT_STYLES = {
+  TAG: { color: '#2FBF71', badge: 'rgba(47,191,113,0.15)', icon: 'calendar' as const, label: 'DAILY POT' },
+  WOCHE: { color: '#3B82F6', badge: 'rgba(59,130,246,0.15)', icon: 'calendar-outline' as const, label: 'WEEKLY POT' },
+  MONAT: { color: '#8B5CF6', badge: 'rgba(139,92,246,0.15)', icon: 'calendar-number' as const, label: 'MONTHLY POT' },
+  JAHR: { color: '#E0A33E', badge: 'rgba(224,163,62,0.15)', icon: 'gift' as const, label: 'YEARLY POT' },
+};
+
+/**
+ * Formats remaining time as hh:mm:ss below 24h, otherwise "Xd Xh Xm".
+ */
+function formatRemaining(diffMs: number): string {
+  const days = Math.floor(diffMs / 86400000);
+  const hours = Math.floor((diffMs % 86400000) / 3600000);
+  const minutes = Math.floor((diffMs % 3600000) / 60000);
+  const seconds = Math.floor((diffMs % 60000) / 1000);
+  const pad = (n: number) => n.toString().padStart(2, '0');
+
+  return days > 0 ? `${days}d ${hours}h ${minutes}m` : `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+}
+
 export default function PotCard({ pot }: PotCardProps) {
   const router = useRouter();
   const [countdown, setCountdown] = useState('');
 
   useEffect(() => {
-    const updateCountdown = () => {
-      const now = new Date();
-      const target = new Date(pot.payout);
-      const diff = target.getTime() - now.getTime();
-
-      if (diff <= 0) {
-        setCountdown('Drawing soon!');
-        return;
-      }
-
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-
-      if (days > 0) {
-        setCountdown(`${days}d ${hours}h`);
-      } else {
-        setCountdown(`${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`);
-      }
+    const tick = () => {
+      const diff = new Date(pot.payout).getTime() - Date.now();
+      setCountdown(diff <= 0 ? 'Drawing soon!' : formatRemaining(diff));
     };
 
-    updateCountdown();
-    const interval = setInterval(updateCountdown, 1000);
+    tick();
+    const interval = setInterval(tick, 1000);
     return () => clearInterval(interval);
   }, [pot]);
 
-  const potColors = {
-    TAG: 'from-green-600 to-green-700',
-    WOCHE: 'from-blue-600 to-blue-700',
-    MONAT: 'from-purple-600 to-purple-700',
-    JAHR: 'from-amber-600 to-amber-700',
-  };
-
-  const potEmojis = {
-    TAG: '⚡',
-    WOCHE: '📅',
-    MONAT: '📆',
-    JAHR: '🎊',
-  };
+  const style = POT_STYLES[pot.runtime as keyof typeof POT_STYLES] ?? POT_STYLES.TAG;
 
   return (
     <TouchableOpacity
       onPress={() => router.push({ pathname: '/stake', params: { potId: pot.id } })}
-      className={`bg-gradient-to-br ${potColors[pot.runtime as keyof typeof potColors]} p-6 rounded-lg`}
+      activeOpacity={0.8}
+      className="flex-1 bg-surface border border-surface-border rounded-2xl p-4"
     >
-      <View className="flex-row justify-between items-start">
-        <View>
-          <Text className="text-3xl mb-2">{potEmojis[pot.runtime as keyof typeof potEmojis]}</Text>
-          <Text className="text-lg font-bold text-white mb-2">{pot.name}</Text>
-          <Text className="text-2xl font-bold text-white">€{pot.prize.toFixed(2)}</Text>
+      <View className="flex-row items-center mb-3">
+        <View
+          className="w-10 h-10 rounded-full items-center justify-center mr-3"
+          style={{ backgroundColor: style.badge }}
+        >
+          <Ionicons name={style.icon} size={20} color={style.color} />
         </View>
-        <View className="text-right">
-          <Text className="text-sm text-slate-200">{countdown}</Text>
+        <Text className="text-white text-xs font-bold flex-1" numberOfLines={1}>
+          {style.label}
+        </Text>
+      </View>
+
+      <Text className="text-2xl font-bold mb-3" style={{ color: style.color }} numberOfLines={1}>
+        €{pot.prize.toFixed(2)}
+      </Text>
+
+      <View className="flex-row items-center">
+        <Ionicons name="time-outline" size={13} color="#8A93A6" />
+        <View className="ml-1.5 flex-1">
+          <Text className="text-muted text-[11px]">Draw in</Text>
+          <Text className="text-muted text-xs" numberOfLines={1}>
+            {countdown}
+          </Text>
         </View>
       </View>
     </TouchableOpacity>

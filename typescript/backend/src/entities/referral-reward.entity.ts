@@ -1,3 +1,4 @@
+import { TIMESTAMP, ENUM, decimalTransformer } from './column-types';
 import {
   Entity,
   PrimaryGeneratedColumn,
@@ -25,7 +26,7 @@ export class ReferralReward {
   @Column({ type: 'integer' })
   referredUserId: number; // User who was referred
 
-  @Column({ type: 'enum', enum: RewardStatus, default: RewardStatus.PENDING })
+  @Column({ type: ENUM, enum: RewardStatus, default: RewardStatus.PENDING })
   status: RewardStatus;
 
   // Tracking progress to eligibility
@@ -36,22 +37,22 @@ export class ReferralReward {
   adsWatched: number; // Total ads watched
 
   // Revenue tracking (new: 60/40 split)
-  @Column({ type: 'decimal', precision: 10, scale: 4, default: 0 })
+  @Column({ type: 'decimal', precision: 10, scale: 4, default: 0, transformer: decimalTransformer })
   revenueGenerated: number; // Total € earned by referred user from ads
 
-  @Column({ type: 'decimal', precision: 10, scale: 4, default: 0 })
+  @Column({ type: 'decimal', precision: 10, scale: 4, default: 0, transformer: decimalTransformer })
   rewardValue: number; // € value of reward (60% of revenue)
 
-  @Column({ type: 'timestamp' })
+  @Column({ type: TIMESTAMP })
   createdAt: Date;
 
-  @Column({ type: 'timestamp', nullable: true })
+  @Column({ type: TIMESTAMP, nullable: true })
   eligibleAt: Date | null; // When conditions were met
 
-  @Column({ type: 'timestamp', nullable: true })
+  @Column({ type: TIMESTAMP, nullable: true })
   completedAt: Date | null; // When reward was distributed
 
-  @Column({ type: 'decimal', precision: 10, scale: 2, default: 0 })
+  @Column({ type: 'decimal', precision: 10, scale: 2, default: 0, transformer: decimalTransformer })
   rewardTickets: number; // Calculated from rewardValue (rewardValue / ticketPrice)
 
   @ManyToOne(() => User)

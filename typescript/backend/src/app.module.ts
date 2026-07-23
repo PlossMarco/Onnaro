@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { ScheduleModule } from '@nestjs/schedule';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
@@ -17,8 +18,16 @@ import { Transaction } from './entities/transaction.entity';
 import { ReferralReward } from './entities/referral-reward.entity';
 import { AuthService } from './auth/auth.service';
 import { AuthController } from './auth/auth.controller';
+import { JwtStrategy } from './auth/jwt.strategy';
 import { AuditService } from './audit/audit.service';
+import { AuditController } from './audit/audit.controller';
 import { DrawsService } from './draws/draws.service';
+import { DrawsController } from './draws/draws.controller';
+import { DrawScheduler } from './draws/draw.scheduler';
+import { PotsController } from './pots/pots.controller';
+import { PotsSeeder } from './pots/pots.seeder';
+import { UsersController } from './users/users.controller';
+import { ParticipationsController } from './participations/participations.controller';
 import { AnalyticsService } from './analytics/analytics.service';
 import { FriendsModule } from './friends/friends.module';
 import { ReferralsModule } from './referrals/referrals.module';
@@ -26,6 +35,7 @@ import { NotificationPreferencesService } from './notifications/notification-pre
 import { NotificationPreferencesController } from './notifications/notification-preferences.controller';
 import { AdminModule } from './admin/admin.module';
 import { AnalyticsModule } from './analytics/analytics.module';
+import { PaymentsModule } from './payments/payments.module';
 import { AntiBotService } from './common/services/anti-bot.service';
 import { EmailVerificationService } from './common/services/email-verification.service';
 import { EmailService } from './common/services/email.service';
@@ -35,20 +45,30 @@ import { CacheService } from './common/services/cache.service';
 
 @Module({
   imports: [
+    // Timer für die automatische Ziehung
+    ScheduleModule.forRoot(),
+
     // Environment config
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: '.env',
     }),
 
-    // Database
+    // Database — DB_TYPE=sqlite runs serverless for local development
     TypeOrmModule.forRoot({
-      type: 'postgres',
-      host: process.env.DB_HOST || 'localhost',
-      port: parseInt(process.env.DB_PORT || '5432'),
-      username: process.env.DB_USER || 'postgres',
-      password: process.env.DB_PASSWORD || 'postgres',
-      database: process.env.DB_NAME || 'appglueckspot',
+      ...(process.env.DB_TYPE === 'sqlite'
+        ? {
+            type: 'sqlite' as const,
+            database: process.env.DB_NAME || 'appglueckspot.db',
+          }
+        : {
+            type: 'postgres' as const,
+            host: process.env.DB_HOST || 'localhost',
+            port: parseInt(process.env.DB_PORT || '5432'),
+            username: process.env.DB_USER || 'postgres',
+            password: process.env.DB_PASSWORD || 'postgres',
+            database: process.env.DB_NAME || 'appglueckspot',
+          }),
       entities: [User, Pot, Draw, Participation, AuditLog, Friend, NotificationPreference, Wallet, PaymentMethod, Withdrawal, Transaction, ReferralReward],
       synchronize: process.env.NODE_ENV !== 'production',
       logging: process.env.NODE_ENV === 'development',
@@ -60,6 +80,7 @@ import { CacheService } from './common/services/cache.service';
     // Feature modules
     FriendsModule,
     ReferralsModule,
+    PaymentsModule,
     AdminModule,
     AnalyticsModule,
 
@@ -75,6 +96,9 @@ import { CacheService } from './common/services/cache.service';
 
   providers: [
     AuthService,
+    JwtStrategy,
+    PotsSeeder,
+    DrawScheduler,
     AuditService,
     DrawsService,
     AnalyticsService,
@@ -85,7 +109,15 @@ import { CacheService } from './common/services/cache.service';
     RedisService,
     CacheService,
   ],
-  controllers: [AuthController, NotificationPreferencesController],
+  controllers: [
+    AuthController,
+    NotificationPreferencesController,
+    PotsController,
+    UsersController,
+    DrawsController,
+    ParticipationsController,
+    AuditController,
+  ],
   exports: [
     AuthService,
     AuditService,

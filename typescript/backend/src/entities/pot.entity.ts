@@ -1,3 +1,4 @@
+import { TIMESTAMP, ENUM, decimalTransformer } from './column-types';
 import {
   Entity,
   PrimaryGeneratedColumn,
@@ -24,13 +25,13 @@ export class Pot {
   @Column({ length: 50 })
   name: string;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2, default: 0 })
+  @Column({ type: 'decimal', precision: 10, scale: 2, default: 0, transformer: decimalTransformer })
   prize: number;
 
-  @Column({ type: 'timestamp' })
+  @Column({ type: TIMESTAMP })
   payout: Date; // When draw happens
 
-  @Column({ type: 'enum', enum: RuntimeFrequency })
+  @Column({ type: ENUM, enum: RuntimeFrequency })
   runtime: RuntimeFrequency;
 
   // Relations

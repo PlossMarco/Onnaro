@@ -5,8 +5,8 @@ import { User } from '../entities/user.entity';
 import { Draw } from '../entities/draw.entity';
 import { Participation } from '../entities/participation.entity';
 import { AnalyticsEvent, AnalyticsEventPayload } from './analytics.events';
-import { CacheService } from '../services/cache.service';
-import { CacheStrategy, CacheKeys } from '../services/cache-strategies';
+import { CacheService } from '../common/services/cache.service';
+import { CacheStrategy, CacheKeys } from '../common/services/cache-strategies';
 
 export interface UserAnalytics {
   totalUsers: number;
@@ -157,15 +157,6 @@ export class AnalyticsService {
       this.logger.debug(`User ${userId} viewed page: ${page}`);
     } catch (error) {
       this.logger.error('Failed to track page view:', error);
-    }
-  }
-
-  async trackEvent(userId: number, event: string, metadata?: Record<string, any>): Promise<void> {
-    try {
-      // TODO: Store in analytics database/service
-      this.logger.debug(`User ${userId} event: ${event}`, metadata);
-    } catch (error) {
-      this.logger.error('Failed to track event:', error);
     }
   }
 

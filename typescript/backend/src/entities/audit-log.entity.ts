@@ -1,3 +1,4 @@
+import { ENUM } from './column-types';
 import {
   Entity,
   PrimaryGeneratedColumn,
@@ -23,7 +24,7 @@ export class AuditLog {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column({ type: 'enum', enum: AuditEventType })
+  @Column({ type: ENUM, enum: AuditEventType })
   eventType: AuditEventType;
 
   @Column({ nullable: true })

@@ -1,3 +1,4 @@
+import { TIMESTAMP, ENUM, decimalTransformer } from './column-types';
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, CreateDateColumn } from 'typeorm';
 import { User } from './user.entity';
 
@@ -21,10 +22,10 @@ export class PaymentMethod {
   @ManyToOne(() => User, (user) => user.paymentMethods, { onDelete: 'CASCADE' })
   user: User;
 
-  @Column({ type: 'enum', enum: PaymentMethodType })
+  @Column({ type: ENUM, enum: PaymentMethodType })
   type: PaymentMethodType;
 
-  @Column({ type: 'enum', enum: PaymentMethodStatus, default: PaymentMethodStatus.ACTIVE })
+  @Column({ type: ENUM, enum: PaymentMethodStatus, default: PaymentMethodStatus.ACTIVE })
   status: PaymentMethodStatus;
 
   // PayPal: email address
@@ -40,7 +41,7 @@ export class PaymentMethod {
   @Column({ default: true })
   isDefault: boolean;
 
-  @Column('numeric', { precision: 5, scale: 2, default: 0 })
+  @Column('numeric', { precision: 5, scale: 2, default: 0, transformer: decimalTransformer })
   feePercentage: number; // PayPal: 2.5%, Stripe: 1.5%
 
   @Column({ type: 'text', nullable: true })
@@ -49,9 +50,9 @@ export class PaymentMethod {
   @CreateDateColumn()
   createdAt: Date;
 
-  @Column({ type: 'timestamp', nullable: true })
+  @Column({ type: TIMESTAMP, nullable: true })
   verifiedAt: Date;
 
-  @Column({ type: 'timestamp', nullable: true })
+  @Column({ type: TIMESTAMP, nullable: true })
   lastUsedAt: Date;
 }

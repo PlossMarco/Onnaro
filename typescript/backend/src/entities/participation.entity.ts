@@ -1,7 +1,9 @@
+import { decimalTransformer } from './column-types';
 import {
   Entity,
   Column,
   ManyToOne,
+  JoinColumn,
   CreateDateColumn,
   PrimaryColumn,
 } from 'typeorm';
@@ -16,14 +18,16 @@ export class Participation {
   @PrimaryColumn()
   potId: number;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2 })
+  @Column({ type: 'decimal', precision: 10, scale: 2, transformer: decimalTransformer })
   stake: number; // Tickets wagered
 
-  // Relations
+  // Relations bound to the composite key columns above
   @ManyToOne(() => User, (u) => u.participations)
+  @JoinColumn({ name: 'userId' })
   user: User;
 
   @ManyToOne(() => Pot, (p) => p.participations)
+  @JoinColumn({ name: 'potId' })
   pot: Pot;
 
   @CreateDateColumn()

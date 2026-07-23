@@ -1,54 +1,52 @@
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-
-const Tab = createBottomTabNavigator();
 
 export default function TabsLayout() {
   return (
-    <Tab.Navigator
+    <Tabs
       screenOptions={{
         headerShown: false,
         tabBarStyle: {
-          backgroundColor: '#1e293b',
-          borderTopColor: '#334155',
+          backgroundColor: '#0A1020',
+          borderTopColor: '#1F2A3E',
           borderTopWidth: 1,
         },
-        tabBarActiveTintColor: '#3b82f6',
-        tabBarInactiveTintColor: '#94a3b8',
+        tabBarActiveTintColor: '#E0A33E',
+        tabBarInactiveTintColor: '#8A93A6',
         tabBarLabelStyle: {
-          fontSize: 12,
+          fontSize: 11,
           fontWeight: '600',
         },
       }}
     >
-      <Tab.Screen
+      <Tabs.Screen
         name="index"
         options={{
           title: 'Home',
-          tabBarIcon: ({ color }) => <Ionicons name="home" size={24} color={color} />,
+          tabBarIcon: ({ color }) => <Ionicons name="home" size={22} color={color} />,
         }}
       />
-      <Tab.Screen
+      <Tabs.Screen
         name="stake"
         options={{
-          title: 'Stake',
-          tabBarIcon: ({ color }) => <Ionicons name="card" size={24} color={color} />,
+          title: 'My Tickets',
+          tabBarIcon: ({ color }) => <Ionicons name="ticket" size={22} color={color} />,
         }}
       />
-      <Tab.Screen
+      <Tabs.Screen
         name="winners"
         options={{
           title: 'Winners',
-          tabBarIcon: ({ color }) => <Ionicons name="trophy" size={24} color={color} />,
+          tabBarIcon: ({ color }) => <Ionicons name="trophy" size={22} color={color} />,
         }}
       />
-      <Tab.Screen
+      <Tabs.Screen
         name="profile"
         options={{
           title: 'Profile',
-          tabBarIcon: ({ color }) => <Ionicons name="person" size={24} color={color} />,
+          tabBarIcon: ({ color }) => <Ionicons name="person" size={22} color={color} />,
         }}
       />
-    </Tab.Navigator>
+    </Tabs>
   );
 }

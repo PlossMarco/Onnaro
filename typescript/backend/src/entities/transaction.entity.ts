@@ -1,3 +1,4 @@
+import { ENUM, decimalTransformer } from './column-types';
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, CreateDateColumn } from 'typeorm';
 import { User } from './user.entity';
 
@@ -19,16 +20,16 @@ export class Transaction {
   @ManyToOne(() => User, (user) => user.transactions, { onDelete: 'CASCADE' })
   user: User;
 
-  @Column({ type: 'enum', enum: TransactionType })
+  @Column({ type: ENUM, enum: TransactionType })
   type: TransactionType;
 
-  @Column('numeric', { precision: 12, scale: 2 })
+  @Column('numeric', { precision: 12, scale: 2, transformer: decimalTransformer })
   amount: number; // Can be negative for withdrawals
 
-  @Column('numeric', { precision: 12, scale: 2 })
+  @Column('numeric', { precision: 12, scale: 2, transformer: decimalTransformer })
   balanceBefore: number;
 
-  @Column('numeric', { precision: 12, scale: 2 })
+  @Column('numeric', { precision: 12, scale: 2, transformer: decimalTransformer })
   balanceAfter: number;
 
   @Column({ type: 'text', nullable: true })

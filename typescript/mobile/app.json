@@ -4,13 +4,7 @@
     "slug": "appglueckspot",
     "version": "2.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
-    "splash": {
-      "image": "./assets/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#0f172a"
-    },
     "assetBundlePatterns": [
       "**/*"
     ],
@@ -23,21 +17,17 @@
       }
     },
     "android": {
-      "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#0f172a"
-      },
       "package": "com.appglueckspot.android",
       "permissions": [
         "INTERNET",
         "RECEIVE_BOOT_COMPLETED"
       ]
     },
-    "web": {
-      "favicon": "./assets/favicon.png"
-    },
+    "web": {},
     "plugins": [
-      "expo-router"
+      "expo-router",
+      "expo-secure-store",
+      "expo-status-bar"
     ],
     "extra": {
       "router": {
@@ -47,9 +37,6 @@
         "projectId": "your-project-id-here"
       }
     },
-    "scheme": "appglueckspot",
-    "notification": {
-      "icon": "./assets/notification-icon.png"
-    }
+    "scheme": "appglueckspot"
   }
 }

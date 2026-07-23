@@ -3,7 +3,19 @@ import { View, Text, ScrollView, TouchableOpacity, Alert, TextInput } from 'reac
 import { useAuthStore } from '../../src/store/auth.store';
 import { client } from '../../src/api/client';
 import { useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import { Friend, NotificationPreference } from '../../src/types';
+
+const PROFILE_TABS = [
+  { key: 'profile', icon: 'person' },
+  { key: 'password', icon: 'lock-closed' },
+  { key: 'payments', icon: 'card' },
+  { key: 'friends', icon: 'people' },
+  { key: 'notifications', icon: 'notifications' },
+] as const satisfies ReadonlyArray<{
+  key: string;
+  icon: React.ComponentProps<typeof Ionicons>['name'];
+}>;
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -78,7 +90,7 @@ export default function ProfileScreen() {
   const handleUpdateProfile = async () => {
     try {
       setLoading(true);
-      const updated = await client.patch('/api/users/profile', { name, email });
+      const updated = await client.patch('/api/users/me', { name, email });
       updateUser(updated);
       Alert.alert('Success', 'Profile updated!');
     } catch (error) {
@@ -221,79 +233,82 @@ export default function ProfileScreen() {
 
   if (!user) {
     return (
-      <View className="flex-1 bg-slate-900 items-center justify-center">
-        <Text className="text-slate-400">Loading...</Text>
+      <View className="flex-1 bg-navy items-center justify-center">
+        <Text className="text-muted">Loading...</Text>
       </View>
     );
   }
 
   return (
-    <ScrollView className="flex-1 bg-slate-900 p-4">
-      <Text className="text-2xl font-bold text-white mb-4">👤 My Profile</Text>
+    <ScrollView className="flex-1 bg-navy p-4">
+      <Text className="text-2xl font-bold text-white pt-10 mb-4">My Profile</Text>
 
-      {/* Stats */}
-      <View className="flex-row gap-2 mb-6">
-        <View className="flex-1 bg-green-900 p-3 rounded-lg">
-          <Text className="text-white text-xs">Tickets</Text>
-          <Text className="text-2xl font-bold text-green-400 mt-1">💰 {user.tickets.toFixed(2)}</Text>
+      {/* Kennzahlen */}
+      <View className="flex-row gap-3 mb-6">
+        <View className="flex-1 bg-surface border border-surface-border p-4 rounded-2xl">
+          <Text className="text-muted text-xs mb-2">Tickets</Text>
+          <View className="flex-row items-center">
+            <Ionicons name="ticket" size={20} color="#E0A33E" />
+            <Text className="text-2xl font-bold text-gold ml-2">{user.tickets.toFixed(2)}</Text>
+          </View>
         </View>
-        <View className="flex-1 bg-blue-900 p-3 rounded-lg">
-          <Text className="text-white text-xs">Streak</Text>
-          <Text className="text-2xl font-bold text-blue-400 mt-1">🔥 {user.consecutiveLoginDays}</Text>
+        <View className="flex-1 bg-surface border border-surface-border p-4 rounded-2xl">
+          <Text className="text-muted text-xs mb-2">Login Streak</Text>
+          <View className="flex-row items-center">
+            <Ionicons name="trending-up" size={20} color="#2FBF71" />
+            <Text className="text-2xl font-bold text-white ml-2">{user.consecutiveLoginDays}</Text>
+          </View>
         </View>
       </View>
 
-      {/* Tabs */}
-      <View className="flex-row border-b border-slate-700 mb-6">
-        {['profile', 'password', 'payments', 'friends', 'notifications'].map((tab) => (
-          <TouchableOpacity
-            key={tab}
-            onPress={() => setActiveTab(tab as any)}
-            className={`flex-1 pb-3 ${activeTab === tab ? 'border-b-2 border-blue-500' : ''}`}
-          >
-            <Text className={`text-center text-sm ${activeTab === tab ? 'text-white font-bold' : 'text-slate-400'}`}>
-              {tab === 'profile' && '👤'}
-              {tab === 'password' && '🔐'}
-              {tab === 'payments' && '💳'}
-              {tab === 'friends' && '👥'}
-              {tab === 'notifications' && '🔔'}
-            </Text>
-          </TouchableOpacity>
-        ))}
+      {/* Unterreiter */}
+      <View className="flex-row border-b border-surface-border mb-6">
+        {PROFILE_TABS.map(({ key, icon }) => {
+          const active = activeTab === key;
+          return (
+            <TouchableOpacity
+              key={key}
+              onPress={() => setActiveTab(key as any)}
+              className={`flex-1 pb-3 items-center ${active ? 'border-b-2 border-gold' : ''}`}
+            >
+              <Ionicons name={icon} size={20} color={active ? '#E0A33E' : '#8A93A6'} />
+            </TouchableOpacity>
+          );
+        })}
       </View>
 
       {/* Profile Tab */}
       {activeTab === 'profile' && (
         <View className="space-y-4 mb-6">
           <View>
-            <Text className="text-sm font-medium text-slate-300 mb-2">Name</Text>
+            <Text className="text-sm font-medium text-muted mb-2">Name</Text>
             <TextInput
               value={name}
               onChangeText={setName}
               placeholder="Your name"
               placeholderTextColor="#94a3b8"
-              className="bg-slate-700 text-white p-3 rounded text-base"
+              className="bg-surface text-white p-3 rounded text-base"
             />
           </View>
 
           <View>
-            <Text className="text-sm font-medium text-slate-300 mb-2">Email</Text>
+            <Text className="text-sm font-medium text-muted mb-2">Email</Text>
             <TextInput
               value={email}
               onChangeText={setEmail}
               placeholder="your@email.com"
               placeholderTextColor="#94a3b8"
               keyboardType="email-address"
-              className="bg-slate-700 text-white p-3 rounded text-base"
+              className="bg-surface text-white p-3 rounded text-base"
             />
           </View>
 
           <TouchableOpacity
             onPress={handleUpdateProfile}
             disabled={loading}
-            className={`p-3 rounded-lg ${loading ? 'bg-slate-600' : 'bg-blue-600'}`}
+            className={`p-3 rounded-lg ${loading ? 'bg-navy-soft' : 'bg-gold'}`}
           >
-            <Text className="text-white font-bold text-center">{loading ? 'Updating...' : 'Update Profile'}</Text>
+            <Text className="text-navy font-bold text-center">{loading ? 'Updating...' : 'Update Profile'}</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -302,47 +317,47 @@ export default function ProfileScreen() {
       {activeTab === 'password' && (
         <View className="space-y-4 mb-6">
           <View>
-            <Text className="text-sm font-medium text-slate-300 mb-2">Current Password</Text>
+            <Text className="text-sm font-medium text-muted mb-2">Current Password</Text>
             <TextInput
               value={oldPassword}
               onChangeText={setOldPassword}
               placeholder="Current password"
               placeholderTextColor="#94a3b8"
               secureTextEntry
-              className="bg-slate-700 text-white p-3 rounded text-base"
+              className="bg-surface text-white p-3 rounded text-base"
             />
           </View>
 
           <View>
-            <Text className="text-sm font-medium text-slate-300 mb-2">New Password</Text>
+            <Text className="text-sm font-medium text-muted mb-2">New Password</Text>
             <TextInput
               value={newPassword}
               onChangeText={setNewPassword}
               placeholder="New password"
               placeholderTextColor="#94a3b8"
               secureTextEntry
-              className="bg-slate-700 text-white p-3 rounded text-base"
+              className="bg-surface text-white p-3 rounded text-base"
             />
           </View>
 
           <View>
-            <Text className="text-sm font-medium text-slate-300 mb-2">Confirm Password</Text>
+            <Text className="text-sm font-medium text-muted mb-2">Confirm Password</Text>
             <TextInput
               value={confirmPassword}
               onChangeText={setConfirmPassword}
               placeholder="Confirm password"
               placeholderTextColor="#94a3b8"
               secureTextEntry
-              className="bg-slate-700 text-white p-3 rounded text-base"
+              className="bg-surface text-white p-3 rounded text-base"
             />
           </View>
 
           <TouchableOpacity
             onPress={handleChangePassword}
             disabled={loading}
-            className={`p-3 rounded-lg ${loading ? 'bg-slate-600' : 'bg-blue-600'}`}
+            className={`p-3 rounded-lg ${loading ? 'bg-navy-soft' : 'bg-gold'}`}
           >
-            <Text className="text-white font-bold text-center">{loading ? 'Updating...' : 'Change Password'}</Text>
+            <Text className="text-navy font-bold text-center">{loading ? 'Updating...' : 'Change Password'}</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -350,7 +365,7 @@ export default function ProfileScreen() {
       {/* Friends Tab */}
       {activeTab === 'friends' && (
         <View className="mb-6">
-          <View className="bg-slate-700 p-4 rounded-lg mb-4">
+          <View className="bg-surface p-4 rounded-lg mb-4">
             <Text className="text-white font-bold mb-4">Add Friend</Text>
             <TextInput
               value={friendUserId}
@@ -358,27 +373,27 @@ export default function ProfileScreen() {
               placeholder="Enter friend's user ID"
               placeholderTextColor="#94a3b8"
               keyboardType="number-pad"
-              className="bg-slate-600 text-white p-3 rounded mb-3"
+              className="bg-navy-soft text-white p-3 rounded mb-3"
             />
             <TouchableOpacity
               onPress={handleAddFriend}
               disabled={loading}
-              className={`p-3 rounded-lg ${loading ? 'bg-slate-500' : 'bg-blue-600'}`}
+              className={`p-3 rounded-lg ${loading ? 'bg-surface-border' : 'bg-gold'}`}
             >
-              <Text className="text-white font-bold text-center">{loading ? 'Adding...' : '➕ Add Friend'}</Text>
+              <Text className="text-navy font-bold text-center">{loading ? 'Adding...' : '➕ Add Friend'}</Text>
             </TouchableOpacity>
           </View>
 
           {friendsLoading ? (
-            <Text className="text-slate-400 text-center">Loading...</Text>
+            <Text className="text-muted text-center">Loading...</Text>
           ) : friends.length === 0 ? (
-            <Text className="text-slate-400 text-center">No friends yet. Add your first! 👆</Text>
+            <Text className="text-muted text-center">No friends yet. Add your first! 👆</Text>
           ) : (
             friends.map((friend) => (
-              <View key={friend.id} className="bg-slate-700 p-3 rounded-lg mb-2 flex-row justify-between items-center">
+              <View key={friend.id} className="bg-surface p-3 rounded-lg mb-2 flex-row justify-between items-center">
                 <View>
                   <Text className="text-white font-bold">{friend.friend?.name || 'Unknown'}</Text>
-                  <Text className="text-xs text-slate-400">ID: {friend.friendId}</Text>
+                  <Text className="text-xs text-muted">ID: {friend.friendId}</Text>
                 </View>
                 <TouchableOpacity
                   onPress={() => handleRemoveFriend(friend.id)}
@@ -396,10 +411,10 @@ export default function ProfileScreen() {
       {activeTab === 'notifications' && preferences && (
         <View className="mb-6">
           {prefsLoading ? (
-            <Text className="text-slate-400 text-center">Loading...</Text>
+            <Text className="text-muted text-center">Loading...</Text>
           ) : (
             <>
-              <View className="bg-slate-700 p-4 rounded-lg mb-3">
+              <View className="bg-surface p-4 rounded-lg mb-3">
                 <Text className="text-white font-bold mb-3">🎰 Lottery</Text>
                 <TouchableOpacity
                   onPress={() =>
@@ -408,21 +423,21 @@ export default function ProfileScreen() {
                   className="flex-row items-center mb-2"
                 >
                   <View
-                    className={`w-6 h-6 rounded ${preferences.lotteryDrawStarting ? 'bg-blue-600' : 'bg-slate-600'}`}
+                    className={`w-6 h-6 rounded ${preferences.lotteryDrawStarting ? 'bg-gold' : 'bg-navy-soft'}`}
                   />
-                  <Text className="text-slate-300 ml-3">Draw starting (5 min before)</Text>
+                  <Text className="text-muted ml-3">Draw starting (5 min before)</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   onPress={() => handleUpdatePreferences({ lotteryWinner: !preferences.lotteryWinner })}
                   className="flex-row items-center"
                 >
-                  <View className={`w-6 h-6 rounded ${preferences.lotteryWinner ? 'bg-blue-600' : 'bg-slate-600'}`} />
-                  <Text className="text-slate-300 ml-3">Winner announcement</Text>
+                  <View className={`w-6 h-6 rounded ${preferences.lotteryWinner ? 'bg-gold' : 'bg-navy-soft'}`} />
+                  <Text className="text-muted ml-3">Winner announcement</Text>
                 </TouchableOpacity>
               </View>
 
-              <View className="bg-slate-700 p-4 rounded-lg mb-3">
-                <Text className="text-white font-bold mb-3">💳 Account</Text>
+              <View className="bg-surface p-4 rounded-lg mb-3">
+                <Text className="text-white font-bold mb-3">Account</Text>
                 <TouchableOpacity
                   onPress={() =>
                     handleUpdatePreferences({ accountWithdrawalApproved: !preferences.accountWithdrawalApproved })
@@ -430,20 +445,20 @@ export default function ProfileScreen() {
                   className="flex-row items-center mb-2"
                 >
                   <View
-                    className={`w-6 h-6 rounded ${preferences.accountWithdrawalApproved ? 'bg-blue-600' : 'bg-slate-600'}`}
+                    className={`w-6 h-6 rounded ${preferences.accountWithdrawalApproved ? 'bg-gold' : 'bg-navy-soft'}`}
                   />
-                  <Text className="text-slate-300 ml-3">Withdrawal approved</Text>
+                  <Text className="text-muted ml-3">Withdrawal approved</Text>
                 </TouchableOpacity>
               </View>
 
-              <View className="bg-slate-700 p-4 rounded-lg">
+              <View className="bg-surface p-4 rounded-lg">
                 <Text className="text-white font-bold mb-3">📢 Other</Text>
                 <TouchableOpacity
                   onPress={() => handleUpdatePreferences({ promotions: !preferences.promotions })}
                   className="flex-row items-center"
                 >
-                  <View className={`w-6 h-6 rounded ${preferences.promotions ? 'bg-blue-600' : 'bg-slate-600'}`} />
-                  <Text className="text-slate-300 ml-3">Promotions & offers</Text>
+                  <View className={`w-6 h-6 rounded ${preferences.promotions ? 'bg-gold' : 'bg-navy-soft'}`} />
+                  <Text className="text-muted ml-3">Promotions & offers</Text>
                 </TouchableOpacity>
               </View>
             </>
@@ -454,18 +469,18 @@ export default function ProfileScreen() {
       {/* Payments Tab */}
       {activeTab === 'payments' && (
         <View className="mb-6">
-          <Text className="text-white font-bold text-lg mb-4">💳 Payment Methods</Text>
+          <Text className="text-white font-bold text-lg mb-4">Payment Methods</Text>
 
           {paymentsLoading ? (
-            <Text className="text-slate-400 text-center">Loading...</Text>
+            <Text className="text-muted text-center">Loading...</Text>
           ) : (
             <>
               {/* PayPal */}
-              <View className="bg-slate-700 p-4 rounded-lg mb-3">
+              <View className="bg-surface p-4 rounded-lg mb-3">
                 <View className="flex-row justify-between items-center mb-2">
                   <View>
                     <Text className="text-white font-bold">PayPal</Text>
-                    <Text className="text-xs text-slate-400">Fee: 2.5%</Text>
+                    <Text className="text-xs text-muted">Fee: 2.5%</Text>
                   </View>
                   {paymentMethods.some((m) => m.type === 'PAYPAL') ? (
                     <TouchableOpacity
@@ -478,15 +493,15 @@ export default function ProfileScreen() {
                       <Text className="text-white text-xs font-bold">Remove</Text>
                     </TouchableOpacity>
                   ) : (
-                    <TouchableOpacity onPress={handleConnectPayPal} className="bg-blue-600 px-3 py-1 rounded">
-                      <Text className="text-white text-xs font-bold">Connect</Text>
+                    <TouchableOpacity onPress={handleConnectPayPal} className="bg-gold px-3 py-1 rounded">
+                      <Text className="text-navy text-xs font-bold">Connect</Text>
                     </TouchableOpacity>
                   )}
                 </View>
                 {paymentMethods.find((m) => m.type === 'PAYPAL') && (
                   <>
                     <Text className="text-green-400 text-xs font-bold mb-1">✅ Connected</Text>
-                    <Text className="text-xs text-slate-400">
+                    <Text className="text-xs text-muted">
                       {paymentMethods.find((m) => m.type === 'PAYPAL')?.displayName}
                     </Text>
                   </>
@@ -494,11 +509,11 @@ export default function ProfileScreen() {
               </View>
 
               {/* Stripe */}
-              <View className="bg-slate-700 p-4 rounded-lg mb-4">
+              <View className="bg-surface p-4 rounded-lg mb-4">
                 <View className="flex-row justify-between items-center mb-2">
                   <View>
                     <Text className="text-white font-bold">Stripe</Text>
-                    <Text className="text-xs text-slate-400">Fee: 1.5%</Text>
+                    <Text className="text-xs text-muted">Fee: 1.5%</Text>
                   </View>
                   {paymentMethods.some((m) => m.type === 'STRIPE') ? (
                     <TouchableOpacity
@@ -511,23 +526,23 @@ export default function ProfileScreen() {
                       <Text className="text-white text-xs font-bold">Remove</Text>
                     </TouchableOpacity>
                   ) : (
-                    <TouchableOpacity onPress={handleConnectStripe} className="bg-blue-600 px-3 py-1 rounded">
-                      <Text className="text-white text-xs font-bold">Connect</Text>
+                    <TouchableOpacity onPress={handleConnectStripe} className="bg-gold px-3 py-1 rounded">
+                      <Text className="text-navy text-xs font-bold">Connect</Text>
                     </TouchableOpacity>
                   )}
                 </View>
                 {paymentMethods.find((m) => m.type === 'STRIPE') && (
                   <>
                     <Text className="text-green-400 text-xs font-bold mb-1">✅ Connected</Text>
-                    <Text className="text-xs text-slate-400">
+                    <Text className="text-xs text-muted">
                       {paymentMethods.find((m) => m.type === 'STRIPE')?.displayName}
                     </Text>
                   </>
                 )}
               </View>
 
-              <View className="bg-blue-900 p-3 rounded-lg">
-                <Text className="text-blue-100 text-xs">
+              <View className="bg-surface p-3 rounded-lg">
+                <Text className="text-muted text-xs">
                   💡 <Text className="font-bold">Auto-Approval:</Text> Withdrawals werden sofort genehmigt!
                 </Text>
               </View>
@@ -537,17 +552,21 @@ export default function ProfileScreen() {
       )}
 
       {/* Logout */}
-      <TouchableOpacity onPress={handleLogout} className="bg-red-600 p-3 rounded-lg mb-6">
-        <Text className="text-white font-bold text-center">🚪 Logout</Text>
+      <TouchableOpacity
+        onPress={handleLogout}
+        className="border border-red-500/40 rounded-2xl py-4 mb-6 flex-row items-center justify-center"
+      >
+        <Ionicons name="log-out-outline" size={18} color="#EF4444" />
+        <Text className="text-red-400 font-bold ml-2">Logout</Text>
       </TouchableOpacity>
 
       {/* Account Info */}
-      <View className="bg-slate-700 p-4 rounded-lg space-y-1">
-        <Text className="text-sm text-slate-400">Joined: {new Date(user.createdAt).toLocaleDateString()}</Text>
-        <Text className="text-sm text-slate-400">
+      <View className="bg-surface p-4 rounded-lg space-y-1">
+        <Text className="text-sm text-muted">Joined: {new Date(user.createdAt).toLocaleDateString()}</Text>
+        <Text className="text-sm text-muted">
           Last Login: {user.lastLoginDate ? new Date(user.lastLoginDate).toLocaleString() : 'Never'}
         </Text>
-        <Text className="text-sm text-slate-400">Status: {user.active ? '✅ Active' : '❌ Inactive'}</Text>
+        <Text className="text-sm text-muted">Status: {user.active ? 'Aktiv' : 'Inaktiv'}</Text>
       </View>
     </ScrollView>
   );

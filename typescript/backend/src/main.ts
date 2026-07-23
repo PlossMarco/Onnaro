@@ -1,8 +1,14 @@
-import { NestFactory } from '@nestjs/core';
+// Must run before any module import: entity column types are chosen from DB_TYPE at import time
+import 'dotenv/config';
+import { NestFactory, Reflector } from '@nestjs/core';
+import { ClassSerializerInterceptor } from '@nestjs/common';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
+  // Strips @Exclude()-marked fields (password, resetCode) from every response
+  app.useGlobalInterceptors(new ClassSerializerInterceptor(app.get(Reflector)));
 
   // Enable CORS
   app.enableCors({
@@ -10,8 +16,7 @@ async function bootstrap() {
     credentials: true,
   });
 
-  // Global prefix
-  app.setGlobalPrefix('api');
+  // No global prefix: every controller already declares its own 'api/...' path
 
   const port = process.env.PORT || 3000;
   await app.listen(port);

@@ -35,6 +35,55 @@ class ApiClient {
     );
   }
 
+  /**
+   * baseURL already ends in /api, but several screens pass paths that include it.
+   * Strip the duplicate so both spellings work.
+   */
+  private path(url: string): string {
+    return url.startsWith('/api/') ? url.slice(4) : url;
+  }
+
+  // Generic verbs — used by screens that talk to endpoints without a typed wrapper
+  async get<T = any>(url: string): Promise<T> {
+    const response = await this.client.get<T>(this.path(url));
+    return response.data;
+  }
+
+  async post<T = any>(url: string, body?: unknown): Promise<T> {
+    const response = await this.client.post<T>(this.path(url), body);
+    return response.data;
+  }
+
+  async patch<T = any>(url: string, body?: unknown): Promise<T> {
+    const response = await this.client.patch<T>(this.path(url), body);
+    return response.data;
+  }
+
+  async delete<T = any>(url: string): Promise<T> {
+    const response = await this.client.delete<T>(this.path(url));
+    return response.data;
+  }
+
+  // Payments
+  async getPaymentMethods(): Promise<any[]> {
+    const response = await this.client.get<any[]>('/payments/payment-methods');
+    return response.data;
+  }
+
+  async getPayPalAuthUrl(): Promise<{ authUrl: string }> {
+    const response = await this.client.get<{ authUrl: string }>('/payments/oauth/paypal/auth-url');
+    return response.data;
+  }
+
+  async getStripeAuthUrl(): Promise<{ authUrl: string }> {
+    const response = await this.client.get<{ authUrl: string }>('/payments/oauth/stripe/auth-url');
+    return response.data;
+  }
+
+  async disconnectPaymentMethod(methodId: number): Promise<void> {
+    await this.client.post(`/payments/disconnect/${methodId}`);
+  }
+
   // Auth
   async register(name: string, email: string, password: string): Promise<AuthResponse> {
     const response = await this.client.post<AuthResponse>('/auth/register', {

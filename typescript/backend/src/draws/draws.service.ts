@@ -50,11 +50,13 @@ export class DrawsService {
       return null;
     }
 
-    // Create draw record
+    // Snapshot before the pot is reset below — the audit entry needs the real amount
+    const payoutAmount = pot.prize;
+
     const draw = this.drawsRepository.create({
       potId,
       userId: winner.userId,
-      payout: pot.prize, // Snapshot current pot prize
+      payout: payoutAmount,
       drawing: new Date(),
     });
 
@@ -77,7 +79,7 @@ export class DrawsService {
     await this.auditService.logEvent(
       'DRAW',
       winner.userId,
-      `winner_id: ${winner.userId}, pot_id: ${potId}, payout: ${pot.prize}`,
+      `winner_id: ${winner.userId}, pot_id: ${potId}, payout: ${payoutAmount}`,
     );
 
     return savedDraw;
@@ -95,9 +97,10 @@ export class DrawsService {
   }
 
   /**
-   * Calculate next payout time based on frequency
+   * Calculate next payout time based on frequency.
+   * Public because the scheduler also needs it to roll over pots that had no participants.
    */
-  private calculateNextPayout(frequency: string): Date {
+  calculateNextPayout(frequency: string): Date {
     const now = new Date();
 
     switch (frequency) {

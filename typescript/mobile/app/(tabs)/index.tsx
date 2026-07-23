@@ -1,15 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, RefreshControl } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Ionicons } from '@expo/vector-icons';
 import { useAuthStore } from '../../src/store/auth.store';
 import { client } from '../../src/api/client';
 import { Pot } from '../../src/types';
 import PotCard from '../../src/components/PotCard';
 
+const POT_ORDER = ['TAG', 'WOCHE', 'MONAT', 'JAHR'];
+
 export default function HomeScreen() {
   const { user, updateUser } = useAuthStore();
   const [pots, setPots] = useState<Pot[]>([]);
   const [refreshing, setRefreshing] = useState(false);
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     loadData();
@@ -17,13 +20,14 @@ export default function HomeScreen() {
 
   const loadData = async () => {
     try {
-      setLoading(true);
       const potsData = await client.getPots();
-      setPots(potsData);
+      setPots(
+        [...potsData].sort(
+          (a, b) => POT_ORDER.indexOf(a.runtime) - POT_ORDER.indexOf(b.runtime),
+        ),
+      );
     } catch (error) {
       console.error('Failed to load pots:', error);
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -33,7 +37,7 @@ export default function HomeScreen() {
     setRefreshing(false);
   };
 
-  const handleAddTicket = async () => {
+  const handleWatchAd = async () => {
     try {
       const updated = await client.addTicket();
       updateUser(updated);
@@ -43,52 +47,140 @@ export default function HomeScreen() {
   };
 
   return (
-    <ScrollView
-      className="flex-1 bg-slate-900"
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-    >
-      {/* Header */}
-      <View className="bg-gradient-to-b from-slate-800 to-slate-900 p-4 pt-12">
-        <Text className="text-3xl font-bold text-white">🎰 AppGlückspot</Text>
-        <View className="flex-row justify-between items-center mt-4">
-          <View>
-            <Text className="text-slate-400 text-sm">Welcome</Text>
-            <Text className="text-xl font-bold text-white">{user?.name}</Text>
-          </View>
-          <View className="bg-slate-700 px-4 py-2 rounded-lg">
-            <Text className="text-slate-400 text-xs">Tickets</Text>
-            <Text className="text-2xl font-bold text-green-400">{user?.tickets.toFixed(2)}</Text>
-          </View>
-        </View>
-      </View>
-
-      {/* Stats */}
-      <View className="flex-row gap-3 p-4">
-        <View className="flex-1 bg-blue-900 p-3 rounded-lg">
-          <Text className="text-white text-xs">Streak</Text>
-          <Text className="text-2xl font-bold text-white mt-1">🔥 {user?.consecutiveLoginDays}</Text>
-        </View>
-        <View className="flex-1 bg-purple-900 p-3 rounded-lg">
-          <Text className="text-white text-xs">Video</Text>
-          <Text className="text-2xl font-bold text-white mt-1">📹 {user?.videoStreakCount}</Text>
-        </View>
-      </View>
-
-      {/* Watch Ad Button */}
-      <TouchableOpacity
-        onPress={handleAddTicket}
-        className="mx-4 mb-4 bg-gradient-to-r from-green-600 to-green-700 p-4 rounded-lg"
+    <LinearGradient colors={['#0A1020', '#0D1526']} style={{ flex: 1 }}>
+      <ScrollView
+        className="flex-1"
+        contentContainerStyle={{ paddingBottom: 32 }}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#E0A33E" />
+        }
       >
-        <Text className="text-white font-bold text-center text-lg">📺 Watch Ad & Earn Tickets</Text>
-      </TouchableOpacity>
+        {/* Begrüßung */}
+        <View className="flex-row justify-between items-center px-5 pt-14 pb-2">
+          <Text className="text-muted text-sm">
+            Welcome, <Text className="text-white font-semibold">{user?.name}</Text>
+          </Text>
+        </View>
 
-      {/* Pots Grid */}
-      <View className="p-4 space-y-3">
-        <Text className="text-lg font-bold text-white mb-2">Available Pots</Text>
-        {pots.map((pot) => (
-          <PotCard key={pot.id} pot={pot} />
-        ))}
+        {/* Hero */}
+        <View className="items-center pt-4 pb-8 px-5">
+          <LinearGradient
+            colors={['#F5D07A', '#C9962F']}
+            style={{
+              width: 80,
+              height: 80,
+              borderRadius: 40,
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginBottom: 16,
+            }}
+          >
+            <Text style={{ fontSize: 36 }}>🪙</Text>
+          </LinearGradient>
+
+          <Text
+            className="text-5xl font-bold text-gold-light"
+            style={{ letterSpacing: 8 }}
+          >
+            ALEA
+          </Text>
+
+          <View className="flex-row items-center my-3">
+            <View className="h-px w-16 bg-gold-dark opacity-50" />
+            <Ionicons name="star" size={12} color="#E0A33E" style={{ marginHorizontal: 10 }} />
+            <View className="h-px w-16 bg-gold-dark opacity-50" />
+          </View>
+
+          <Text className="text-xl text-white">
+            Watch. Collect. <Text className="text-gold font-bold">Win.</Text>
+          </Text>
+          <Text className="text-muted text-center mt-2 leading-5">
+            Watch ads, collect tickets{'\n'}and win <Text className="text-gold">real cash prizes!</Text>
+          </Text>
+        </View>
+
+        {/* Pot-Raster 2×2 */}
+        <View className="px-5">
+          <View className="flex-row gap-3 mb-3">
+            {pots.slice(0, 2).map((pot) => (
+              <PotCard key={pot.id} pot={pot} />
+            ))}
+          </View>
+          <View className="flex-row gap-3">
+            {pots.slice(2, 4).map((pot) => (
+              <PotCard key={pot.id} pot={pot} />
+            ))}
+          </View>
+        </View>
+
+        {/* Haupt-Aktion */}
+        <View className="items-center py-8">
+          <TouchableOpacity onPress={handleWatchAd} activeOpacity={0.85}>
+            <LinearGradient
+              colors={['#F5D07A', '#C9962F']}
+              style={{
+                width: 96,
+                height: 96,
+                borderRadius: 48,
+                alignItems: 'center',
+                justifyContent: 'center',
+                shadowColor: '#E0A33E',
+                shadowOpacity: 0.6,
+                shadowRadius: 20,
+                shadowOffset: { width: 0, height: 0 },
+                elevation: 12,
+              }}
+            >
+              <Ionicons name="play" size={40} color="#0A1020" style={{ marginLeft: 4 }} />
+            </LinearGradient>
+          </TouchableOpacity>
+          <Text className="text-gold mt-3 text-base">Watch Ad &amp; Earn Tickets</Text>
+        </View>
+
+        {/* Statistikleiste */}
+        <View className="mx-5 bg-surface border border-surface-border rounded-2xl flex-row py-4">
+          <StatItem
+            icon="ticket-outline"
+            color="#E0A33E"
+            value={user?.tickets?.toFixed(0) ?? '0'}
+            label="My Tickets"
+          />
+          <StatItem
+            icon="trending-up"
+            color="#2FBF71"
+            value={String(user?.consecutiveLoginDays ?? 0)}
+            label="Login Streak"
+          />
+          <StatItem
+            icon="gift-outline"
+            color="#8B5CF6"
+            value={String(user?.videoStreakCount ?? 0)}
+            label="Video Streak"
+          />
+        </View>
+      </ScrollView>
+    </LinearGradient>
+  );
+}
+
+function StatItem({
+  icon,
+  color,
+  value,
+  label,
+}: {
+  icon: React.ComponentProps<typeof Ionicons>['name'];
+  color: string;
+  value: string;
+  label: string;
+}) {
+  return (
+    <View className="flex-1 flex-row items-center justify-center">
+      <Ionicons name={icon} size={20} color={color} />
+      <View className="ml-2">
+        <Text className="text-white text-lg font-bold">{value}</Text>
+        <Text className="text-muted text-[11px]">{label}</Text>
       </View>
-    </ScrollView>
+    </View>
   );
 }

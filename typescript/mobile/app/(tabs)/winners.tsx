@@ -1,31 +1,19 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView, RefreshControl } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Ionicons } from '@expo/vector-icons';
 import { client } from '../../src/api/client';
 import { Draw } from '../../src/types';
 
-const getPotEmoji = (runtime: string) => {
-  const emojis: Record<string, string> = {
-    TAG: '⚡',
-    WOCHE: '📅',
-    MONAT: '📆',
-    JAHR: '🎊',
-  };
-  return emojis[runtime] || '🎰';
-};
-
-const getPotGradient = (runtime: string) => {
-  const gradients: Record<string, string> = {
-    TAG: 'from-green-600 to-green-700',
-    WOCHE: 'from-blue-600 to-blue-700',
-    MONAT: 'from-purple-600 to-purple-700',
-    JAHR: 'from-amber-600 to-amber-700',
-  };
-  return gradients[runtime] || 'from-slate-600 to-slate-700';
+const POT_STYLES: Record<string, { color: string; icon: 'calendar' | 'calendar-outline' | 'calendar-number' | 'gift'; label: string }> = {
+  TAG: { color: '#2FBF71', icon: 'calendar', label: 'DAILY POT' },
+  WOCHE: { color: '#3B82F6', icon: 'calendar-outline', label: 'WEEKLY POT' },
+  MONAT: { color: '#8B5CF6', icon: 'calendar-number', label: 'MONTHLY POT' },
+  JAHR: { color: '#E0A33E', icon: 'gift', label: 'YEARLY POT' },
 };
 
 export default function WinnersScreen() {
   const [draws, setDraws] = useState<Draw[]>([]);
-  const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
@@ -34,13 +22,9 @@ export default function WinnersScreen() {
 
   const loadDraws = async () => {
     try {
-      setLoading(true);
-      const data = await client.getLatestDraws(50);
-      setDraws(data);
+      setDraws(await client.getLatestDraws(50));
     } catch (error) {
       console.error('Failed to load draws:', error);
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -51,49 +35,70 @@ export default function WinnersScreen() {
   };
 
   return (
-    <ScrollView
-      className="flex-1 bg-slate-900 p-4"
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-    >
-      <Text className="text-2xl font-bold text-white mb-4">🏆 Winners History</Text>
+    <LinearGradient colors={['#0A1020', '#0D1526']} style={{ flex: 1 }}>
+      <ScrollView
+        className="flex-1 px-5"
+        contentContainerStyle={{ paddingBottom: 32 }}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#E0A33E" />
+        }
+      >
+        <Text className="text-2xl font-bold text-white pt-14 pb-1">Winners</Text>
+        <Text className="text-muted mb-6">Vergangene Ziehungen</Text>
 
-      {draws.length === 0 ? (
-        <View className="items-center justify-center py-12">
-          <Text className="text-slate-400">No draws yet</Text>
-        </View>
-      ) : (
-        <View className="space-y-3">
-          {draws.map((draw, idx) => (
-            <View
-              key={draw.id}
-              className={`bg-gradient-to-r ${getPotGradient(draw.pot?.runtime || 'TAG')} p-4 rounded-lg`}
-            >
-              <View className="flex-row items-center gap-3 mb-3">
-                <Text className="text-3xl">{getPotEmoji(draw.pot?.runtime || 'TAG')}</Text>
-                <View className="flex-1">
-                  <Text className="text-lg font-bold text-white">{draw.pot?.name}</Text>
-                  <Text className="text-xs text-slate-200">Draw #{draws.length - idx}</Text>
+        {draws.length === 0 ? (
+          <View className="items-center justify-center py-20">
+            <Ionicons name="trophy-outline" size={48} color="#1F2A3E" />
+            <Text className="text-muted mt-4">Noch keine Ziehungen</Text>
+            <Text className="text-muted text-xs mt-1">
+              Die erste Ziehung läuft, sobald ein Pot fällig wird
+            </Text>
+          </View>
+        ) : (
+          draws.map((draw, idx) => {
+            const style = POT_STYLES[draw.pot?.runtime ?? ''] ?? POT_STYLES.TAG;
+            return (
+              <View
+                key={draw.id}
+                className="bg-surface border border-surface-border rounded-2xl p-4 mb-3"
+              >
+                <View className="flex-row items-center mb-4">
+                  <View
+                    className="w-10 h-10 rounded-full items-center justify-center mr-3"
+                    style={{ backgroundColor: `${style.color}26` }}
+                  >
+                    <Ionicons name={style.icon} size={20} color={style.color} />
+                  </View>
+                  <View className="flex-1">
+                    <Text className="text-white text-xs font-bold">{style.label}</Text>
+                    <Text className="text-muted text-[11px]">Draw #{draws.length - idx}</Text>
+                  </View>
+                  <Text className="text-2xl font-bold text-gold">€{draw.payout.toFixed(2)}</Text>
+                </View>
+
+                <View className="bg-navy-soft rounded-xl p-3">
+                  <View className="flex-row justify-between mb-2">
+                    <View className="flex-row items-center">
+                      <Ionicons name="person-outline" size={13} color="#8A93A6" />
+                      <Text className="text-muted text-sm ml-1.5">Winner</Text>
+                    </View>
+                    <Text className="text-white font-bold">{draw.winner?.name ?? '—'}</Text>
+                  </View>
+                  <View className="flex-row justify-between">
+                    <View className="flex-row items-center">
+                      <Ionicons name="time-outline" size={13} color="#8A93A6" />
+                      <Text className="text-muted text-sm ml-1.5">Drawn</Text>
+                    </View>
+                    <Text className="text-white">
+                      {new Date(draw.drawing).toLocaleDateString('de-DE')}
+                    </Text>
+                  </View>
                 </View>
               </View>
-
-              <View className="bg-black bg-opacity-30 p-3 rounded space-y-2">
-                <View className="flex-row justify-between">
-                  <Text className="text-slate-300 text-sm">Winner</Text>
-                  <Text className="font-bold text-white">{draw.winner?.name || 'N/A'}</Text>
-                </View>
-                <View className="flex-row justify-between">
-                  <Text className="text-slate-300 text-sm">Prize</Text>
-                  <Text className="text-xl font-bold text-yellow-300">€{draw.payout.toFixed(2)}</Text>
-                </View>
-                <View className="flex-row justify-between">
-                  <Text className="text-slate-300 text-sm">Drawn</Text>
-                  <Text className="text-white font-bold">{new Date(draw.drawing).toLocaleDateString()}</Text>
-                </View>
-              </View>
-            </View>
-          ))}
-        </View>
-      )}
-    </ScrollView>
+            );
+          })
+        )}
+      </ScrollView>
+    </LinearGradient>
   );
 }

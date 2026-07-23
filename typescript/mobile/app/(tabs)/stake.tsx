@@ -1,8 +1,24 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Alert, FlatList } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, Alert } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Ionicons } from '@expo/vector-icons';
 import { useAuthStore } from '../../src/store/auth.store';
 import { client } from '../../src/api/client';
 import { Pot, Participation } from '../../src/types';
+
+const POT_COLORS: Record<string, string> = {
+  TAG: '#2FBF71',
+  WOCHE: '#3B82F6',
+  MONAT: '#8B5CF6',
+  JAHR: '#E0A33E',
+};
+
+const POT_LABELS: Record<string, string> = {
+  TAG: 'DAILY POT',
+  WOCHE: 'WEEKLY POT',
+  MONAT: 'MONTHLY POT',
+  JAHR: 'YEARLY POT',
+};
 
 export default function StakeScreen() {
   const { user, updateUser } = useAuthStore();
@@ -10,7 +26,6 @@ export default function StakeScreen() {
   const [stakes, setStakes] = useState<Participation[]>([]);
   const [selectedPot, setSelectedPot] = useState<Pot | null>(null);
   const [stakeAmount, setStakeAmount] = useState(1);
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     loadData();
@@ -18,7 +33,6 @@ export default function StakeScreen() {
 
   const loadData = async () => {
     try {
-      setLoading(true);
       const [potsData, stakesData] = await Promise.all([
         client.getPots(),
         client.getMyStakes(),
@@ -27,22 +41,19 @@ export default function StakeScreen() {
       setStakes(stakesData);
     } catch (error) {
       console.error('Failed to load data:', error);
-    } finally {
-      setLoading(false);
     }
   };
 
   const handlePlaceStake = async () => {
     if (!selectedPot || !user) return;
 
-    const existingStake = stakes.find((s) => s.potId === selectedPot.id);
-    if (existingStake) {
-      Alert.alert('Error', 'You already have a stake on this pot');
+    if (stakes.some((s) => s.potId === selectedPot.id)) {
+      Alert.alert('Hinweis', 'Auf diesen Pot hast du bereits gesetzt');
       return;
     }
 
     if (user.tickets < stakeAmount) {
-      Alert.alert('Error', 'Not enough tickets');
+      Alert.alert('Hinweis', 'Nicht genug Tickets');
       return;
     }
 
@@ -52,121 +63,162 @@ export default function StakeScreen() {
       await loadData();
       setSelectedPot(null);
       setStakeAmount(1);
-      Alert.alert('Success', 'Stake placed!');
+      Alert.alert('Erfolg', 'Einsatz platziert!');
     } catch (error) {
-      Alert.alert('Error', 'Failed to place stake');
+      Alert.alert('Fehler', 'Einsatz konnte nicht platziert werden');
     }
   };
 
   const userStakesMap = new Map(stakes.map((s) => [s.potId, s.stake]));
+  const remaining = (user?.tickets ?? 0) - stakeAmount;
+  const canStake = (user?.tickets ?? 0) >= stakeAmount;
 
   return (
-    <ScrollView className="flex-1 bg-slate-900 p-4">
-      <Text className="text-2xl font-bold text-white mb-4">📊 Place Stakes</Text>
+    <LinearGradient colors={['#0A1020', '#0D1526']} style={{ flex: 1 }}>
+      <ScrollView className="flex-1 px-5" contentContainerStyle={{ paddingBottom: 32 }}>
+        <Text className="text-2xl font-bold text-white pt-14 pb-1">My Tickets</Text>
+        <Text className="text-muted mb-6">Setze Tickets auf einen Pot</Text>
 
-      {/* Pot Selection */}
-      <Text className="text-lg font-bold text-white mb-2">Available Pots</Text>
-      <View className="space-y-2 mb-6">
-        {pots.map((pot) => (
-          <TouchableOpacity
-            key={pot.id}
-            onPress={() => setSelectedPot(pot)}
-            className={`p-4 rounded-lg ${
-              selectedPot?.id === pot.id ? 'bg-blue-600 border-2 border-blue-400' : 'bg-slate-700'
-            }`}
-          >
-            <View className="flex-row justify-between">
-              <View>
-                <Text className="font-bold text-white">{pot.name}</Text>
-                <Text className="text-sm text-slate-400">Prize: €{pot.prize.toFixed(2)}</Text>
+        {/* Pot-Auswahl */}
+        <Text className="text-white font-bold mb-3">Available Pots</Text>
+        {pots.map((pot) => {
+          const color = POT_COLORS[pot.runtime] ?? '#8A93A6';
+          const active = selectedPot?.id === pot.id;
+          return (
+            <TouchableOpacity
+              key={pot.id}
+              onPress={() => setSelectedPot(pot)}
+              activeOpacity={0.8}
+              className="bg-surface rounded-2xl p-4 mb-3"
+              style={{ borderWidth: active ? 2 : 1, borderColor: active ? '#E0A33E' : '#1F2A3E' }}
+            >
+              <View className="flex-row justify-between items-center">
+                <View className="flex-row items-center flex-1">
+                  <View
+                    className="w-9 h-9 rounded-full items-center justify-center mr-3"
+                    style={{ backgroundColor: `${color}26` }}
+                  >
+                    <Ionicons name="calendar" size={18} color={color} />
+                  </View>
+                  <View className="flex-1">
+                    <Text className="text-white text-xs font-bold">
+                      {POT_LABELS[pot.runtime] ?? pot.name}
+                    </Text>
+                    <Text className="text-lg font-bold" style={{ color }}>
+                      €{pot.prize.toFixed(2)}
+                    </Text>
+                  </View>
+                </View>
                 {userStakesMap.has(pot.id) && (
-                  <Text className="text-xs text-yellow-400 mt-1">Your stake: {userStakesMap.get(pot.id)} 🎫</Text>
+                  <View className="flex-row items-center">
+                    <Ionicons name="ticket" size={14} color="#E0A33E" />
+                    <Text className="text-gold text-xs ml-1">{userStakesMap.get(pot.id)}</Text>
+                  </View>
                 )}
               </View>
-              <View className="text-right">
-                <Text className="text-xs text-slate-400">Payout</Text>
-                <Text className="text-sm text-slate-300">{new Date(pot.payout).toLocaleDateString()}</Text>
+            </TouchableOpacity>
+          );
+        })}
+
+        {/* Einsatz festlegen */}
+        {selectedPot && (
+          <View className="bg-surface border border-surface-border rounded-2xl p-4 mt-4">
+            <Text className="text-white font-bold mb-4">
+              {POT_LABELS[selectedPot.runtime] ?? selectedPot.name}
+            </Text>
+
+            <Text className="text-muted text-xs mb-2">Tickets to Stake</Text>
+            <View className="flex-row gap-2 mb-4">
+              {[1, 2, 3, 4, 5].map((num) => {
+                const active = stakeAmount === num;
+                return (
+                  <TouchableOpacity
+                    key={num}
+                    onPress={() => setStakeAmount(num)}
+                    className="flex-1 py-3 rounded-xl items-center"
+                    style={{
+                      backgroundColor: active ? '#E0A33E' : '#0D1526',
+                      borderWidth: 1,
+                      borderColor: active ? '#E0A33E' : '#1F2A3E',
+                    }}
+                  >
+                    <Text
+                      className="font-bold"
+                      style={{ color: active ? '#0A1020' : '#8A93A6' }}
+                    >
+                      {num}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+
+            <View className="bg-navy-soft rounded-xl p-3 mb-4">
+              <View className="flex-row justify-between mb-2">
+                <Text className="text-muted text-sm">Your tickets</Text>
+                <Text className="text-white font-bold">{user?.tickets.toFixed(2)}</Text>
+              </View>
+              <View className="flex-row justify-between mb-2">
+                <Text className="text-muted text-sm">Cost</Text>
+                <Text className="text-white font-bold">−{stakeAmount}</Text>
+              </View>
+              <View className="border-t border-surface-border pt-2 flex-row justify-between">
+                <Text className="text-muted text-sm">After stake</Text>
+                <Text className="font-bold" style={{ color: remaining < 0 ? '#EF4444' : '#2FBF71' }}>
+                  {remaining.toFixed(2)}
+                </Text>
               </View>
             </View>
-          </TouchableOpacity>
-        ))}
-      </View>
 
-      {/* Stake Placement */}
-      {selectedPot && (
-        <View className="bg-slate-800 p-4 rounded-lg space-y-4">
-          <Text className="text-lg font-bold text-white">{selectedPot.name}</Text>
-
-          {/* Amount Selector */}
-          <View>
-            <Text className="text-sm font-medium text-slate-300 mb-2">Tickets to Stake</Text>
-            <View className="flex-row gap-2">
-              {[1, 2, 3, 4, 5].map((num) => (
-                <TouchableOpacity
-                  key={num}
-                  onPress={() => setStakeAmount(num)}
-                  className={`flex-1 py-2 rounded font-bold ${
-                    stakeAmount === num ? 'bg-green-600' : 'bg-slate-600'
-                  }`}
+            <TouchableOpacity onPress={handlePlaceStake} disabled={!canStake} activeOpacity={0.85}>
+              {canStake ? (
+                <LinearGradient
+                  colors={['#F5D07A', '#C9962F']}
+                  style={{ borderRadius: 14, paddingVertical: 15, alignItems: 'center' }}
                 >
-                  <Text className={stakeAmount === num ? 'text-white text-center' : 'text-slate-300 text-center'}>
-                    {num}
+                  <Text style={{ color: '#0A1020', fontWeight: 'bold', fontSize: 16 }}>
+                    Place Stake
                   </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </View>
-
-          {/* Summary */}
-          <View className="bg-slate-700 p-3 rounded space-y-2">
-            <View className="flex-row justify-between">
-              <Text className="text-slate-400">Your tickets</Text>
-              <Text className="text-white font-bold">{user?.tickets.toFixed(2)}</Text>
-            </View>
-            <View className="flex-row justify-between">
-              <Text className="text-slate-400">Cost</Text>
-              <Text className="text-white font-bold">-{stakeAmount}</Text>
-            </View>
-            <View className="border-t border-slate-600 pt-2 flex-row justify-between">
-              <Text className="text-slate-300">After stake</Text>
-              <Text className={(user?.tickets ?? 0) - stakeAmount < 0 ? 'text-red-400 font-bold' : 'text-green-400 font-bold'}>
-                {((user?.tickets ?? 0) - stakeAmount).toFixed(2)}
-              </Text>
-            </View>
-          </View>
-
-          <TouchableOpacity
-            onPress={handlePlaceStake}
-            disabled={(user?.tickets ?? 0) < stakeAmount}
-            className={`p-4 rounded-lg ${
-              (user?.tickets ?? 0) < stakeAmount ? 'bg-slate-600' : 'bg-green-600'
-            }`}
-          >
-            <Text className="text-white font-bold text-center text-lg">Place Stake</Text>
-          </TouchableOpacity>
-        </View>
-      )}
-
-      {/* Active Stakes */}
-      {stakes.length > 0 && (
-        <View className="mt-8">
-          <Text className="text-lg font-bold text-white mb-3">Your Active Stakes</Text>
-          {stakes.map((stake) => (
-            <View key={`${stake.userId}-${stake.potId}`} className="bg-slate-700 p-4 rounded-lg mb-2">
-              <View className="flex-row justify-between">
-                <View>
-                  <Text className="font-bold text-white">{stake.pot?.name}</Text>
-                  <Text className="text-sm text-slate-400">Stake: {stake.stake} 🎫</Text>
+                </LinearGradient>
+              ) : (
+                <View className="bg-surface-border rounded-xl py-4 items-center">
+                  <Text className="text-muted font-bold">Nicht genug Tickets</Text>
                 </View>
-                <View className="text-right">
-                  <Text className="text-xs text-slate-500">Prize Pool</Text>
-                  <Text className="text-lg font-bold text-green-400">€{stake.pot?.prize.toFixed(2)}</Text>
+              )}
+            </TouchableOpacity>
+          </View>
+        )}
+
+        {/* Laufende Einsätze */}
+        {stakes.length > 0 && (
+          <View className="mt-8">
+            <Text className="text-white font-bold mb-3">Your Active Stakes</Text>
+            {stakes.map((stake) => {
+              const color = POT_COLORS[stake.pot?.runtime ?? ''] ?? '#8A93A6';
+              return (
+                <View
+                  key={`${stake.userId}-${stake.potId}`}
+                  className="bg-surface border border-surface-border rounded-2xl p-4 mb-3 flex-row justify-between items-center"
+                >
+                  <View>
+                    <Text className="text-white font-bold">{stake.pot?.name}</Text>
+                    <View className="flex-row items-center mt-1">
+                      <Ionicons name="ticket-outline" size={13} color="#8A93A6" />
+                      <Text className="text-muted text-xs ml-1">Stake: {stake.stake}</Text>
+                    </View>
+                  </View>
+                  <View className="items-end">
+                    <Text className="text-muted text-[11px]">Prize Pool</Text>
+                    <Text className="text-lg font-bold" style={{ color }}>
+                      €{stake.pot?.prize.toFixed(2)}
+                    </Text>
+                  </View>
                 </View>
-              </View>
-            </View>
-          ))}
-        </View>
-      )}
-    </ScrollView>
+              );
+            })}
+          </View>
+        )}
+      </ScrollView>
+    </LinearGradient>
   );
 }
