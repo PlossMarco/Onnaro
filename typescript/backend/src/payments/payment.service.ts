@@ -9,6 +9,7 @@ import { Transaction, TransactionType } from '../entities/transaction.entity';
 import { StripeService } from './stripe.service';
 import { PayPalService } from './paypal.service';
 import { AuditService } from '../audit/audit.service';
+import { MIN_WITHDRAWAL_EUR } from '../config/economy';
 
 @Injectable()
 export class PaymentService {
@@ -122,6 +123,14 @@ export class PaymentService {
     amount: number,
     paymentMethodId: number,
   ): Promise<Withdrawal> {
+    // Below this the provider's fixed transfer fee exceeds our percentage cut,
+    // so every such payout would cost more than it collects. See economy.ts.
+    if (!(amount >= MIN_WITHDRAWAL_EUR)) {
+      throw new BadRequestException(
+        `Minimum withdrawal is €${MIN_WITHDRAWAL_EUR.toFixed(2)}`,
+      );
+    }
+
     // Validate user has enough balance
     const wallet = await this.getWallet(userId);
     if (wallet.balance < amount) {

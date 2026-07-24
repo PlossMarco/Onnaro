@@ -409,8 +409,10 @@ GET /api/admin/payments/stats
    - Keep users informed
 
 4. **Minimum/Maximum**
-   - Can set withdrawal limits per payment method
-   - Protect against abuse
+   - Minimum is €5, enforced in `requestWithdrawal` via `MIN_WITHDRAWAL_EUR`
+     (see `config/economy.ts` for why: the providers charge a fixed fee per
+     transfer, ours is a percentage)
+   - No maximum yet — worth adding as a blast radius limit
 
 5. **Compliance**
    - Save all transaction records

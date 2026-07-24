@@ -82,7 +82,11 @@ GET  /api/admin/payments/stats
 
 The page at `/admin/payments` drives them. It refreshes the list only after the backend confirms an approval, so a failure shows as an error rather than a false success.
 
-**Fees:** PayPal 2.5 %, Stripe 1.5 %, deducted from the requested amount. No minimum or maximum withdrawal is enforced anywhere in the code; with fees being percentage-based, a request for a few cents is possible and pointless. Adding limits is listed as a to-do in `typescript/PAYOUTS.md`.
+**Minimum: €5**, enforced in `requestWithdrawal` and configurable through `MIN_WITHDRAWAL_EUR`. The reasoning sits in `config/economy.ts`: our cut is a percentage, the provider's is a fixed amount per transfer, so anything much smaller costs more than it collects. Even at €5 the 2.5 % PayPal fee of €0.125 stays below their fixed fee — the limit bounds the loss, it does not remove it.
+
+**No maximum is enforced.** Worth adding before real money moves: a cap limits the damage if a bug ever credits tickets it should not have.
+
+**Fees:** PayPal 2.5 %, Stripe 1.5 %, deducted from the requested amount.
 
 ---
 
@@ -157,6 +161,6 @@ The next tick settles it, at most 60 seconds later.
 
 ## Known Gaps
 
-1. **No withdrawal limits** — neither minimum nor maximum is enforced, while fees are percentage-based.
+1. **No maximum withdrawal** — the minimum is enforced, an upper bound is not.
 2. **No automated coverage** for the scheduler, the admin guard or the payment flows; all are verified manually.
 3. **Payout providers are not connected for real money** — PayPal and Stripe run against test credentials.

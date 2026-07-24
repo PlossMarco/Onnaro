@@ -52,6 +52,20 @@ export const AD_REVENUE_PER_VIEW_EUR = AD_CPM_EUR / 1000;
 /** Steps in the video reward cycle: 1 → 2 → 4 → 8, then it starts over. */
 export const VIDEO_CYCLE_LENGTH = 4;
 
+/**
+ * Smallest payout we will process, in euros.
+ *
+ * Our own fee is a percentage, the providers' is not: PayPal charges a fixed
+ * amount per payout, in the region of €0.25–0.35. Below a few euros every
+ * transfer therefore costs more than it collects. At €5 the 2.5 % PayPal fee
+ * is €0.125 — still under their fixed fee, so even this is subsidised, but it
+ * keeps the loss bounded and the manual approvals manageable.
+ *
+ * The cost to the user is patience: €5 is about 3,300 tickets, roughly four
+ * months at eight videos a day. That is a deliberate trade, not an oversight.
+ */
+export const MIN_WITHDRAWAL_EUR = parseFloat(process.env.MIN_WITHDRAWAL_EUR || '5');
+
 /** Convert a ticket amount to the prize money it represents. */
 export function ticketsToEur(tickets: number): number {
   return tickets * TICKET_VALUE_EUR;

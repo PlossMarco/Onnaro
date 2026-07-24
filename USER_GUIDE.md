@@ -99,11 +99,11 @@ Winnings land in your wallet. To withdraw:
 3. An administrator reviews and approves it
 4. The money is sent
 
+**Minimum: €5.** Below that, the fee our payment provider charges per transfer is larger than the transfer itself, so small payouts would cost more than they move. At the current ticket value €5 is roughly 3,300 tickets — several months of daily play. Winnings are meant to accumulate; there is no expiry on them.
+
 **Fees:** PayPal 2.5 %, Stripe 1.5 %, deducted from the amount requested. The exact fee is shown before you confirm and again in the confirmation email.
 
 **Timing:** PayPal 1–3 working days, Stripe 1–2, after approval.
-
-Given the amounts involved, letting winnings accumulate beats withdrawing each one — a percentage fee on a few cents rounds badly.
 
 ---
 
