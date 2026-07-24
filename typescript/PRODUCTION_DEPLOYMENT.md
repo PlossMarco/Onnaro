@@ -12,8 +12,8 @@ sudo curl -L "https://github.com/docker/compose/releases/latest/download/docker-
 sudo chmod +x /usr/local/bin/docker-compose
 
 # 2. Clone & setup
-cd /opt && git clone https://github.com/yourname/appglueckspot.git
-cd appglueckspot/typescript
+cd /opt && git clone https://github.com/yourname/alea.git
+cd alea/typescript
 cp docker-compose.production.yml docker-compose.yml
 cp .env.production.example .env.production
 # EDIT .env.production with real values!
@@ -59,14 +59,14 @@ curl https://api.appglueckspot.de/health
 psql -h localhost -U postgres
 
 # Create production user
-CREATE USER appglueckspot_prod WITH PASSWORD 'STRONG_PASSWORD';
-CREATE DATABASE appglueckspot_prod OWNER appglueckspot_prod;
+CREATE USER alea_prod WITH PASSWORD 'STRONG_PASSWORD';
+CREATE DATABASE alea_prod OWNER alea_prod;
 
 # Grant permissions
-GRANT CONNECT ON DATABASE appglueckspot_prod TO appglueckspot_prod;
-GRANT USAGE ON SCHEMA public TO appglueckspot_prod;
-GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO appglueckspot_prod;
-GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO appglueckspot_prod;
+GRANT CONNECT ON DATABASE alea_prod TO alea_prod;
+GRANT USAGE ON SCHEMA public TO alea_prod;
+GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO alea_prod;
+GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO alea_prod;
 ```
 
 ## Deployment
@@ -105,7 +105,7 @@ curl https://api.appglueckspot.de/health
 
 ```bash
 # Daily automated backup
-0 2 * * * pg_dump -U postgres appglueckspot_prod | gzip > /backups/db_$(date +\%Y\%m\%d).sql.gz
+0 2 * * * pg_dump -U postgres alea_prod | gzip > /backups/db_$(date +\%Y\%m\%d).sql.gz
 
 # Keep last 30 days
 find /backups -name "db_*.sql.gz" -mtime +30 -delete
@@ -116,7 +116,7 @@ find /backups -name "db_*.sql.gz" -mtime +30 -delete
 ```bash
 # If something goes wrong
 docker-compose down
-docker tag appglueckspot-api:previous appglueckspot-api:latest
+docker tag alea-api:previous alea-api:latest
 docker-compose up -d
 ```
 

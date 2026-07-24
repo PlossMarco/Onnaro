@@ -4,7 +4,7 @@ services:
   # PostgreSQL Database
   postgres:
     image: postgres:16-alpine
-    container_name: appglueckspot-db-prod
+    container_name: alea-db-prod
     environment:
       POSTGRES_DB: ${DB_NAME}
       POSTGRES_USER: ${DB_USER}
@@ -22,12 +22,12 @@ services:
       retries: 5
     restart: unless-stopped
     networks:
-      - appglueckspot-network
+      - alea-network
 
   # Redis Cache
   redis:
     image: redis:7-alpine
-    container_name: appglueckspot-cache
+    container_name: alea-cache
     ports:
       - "6379:6379"
     volumes:
@@ -40,7 +40,7 @@ services:
       retries: 5
     restart: unless-stopped
     networks:
-      - appglueckspot-network
+      - alea-network
 
   # NestJS Backend
   backend:
@@ -48,7 +48,7 @@ services:
       context: ./backend
       dockerfile: Dockerfile
       target: production
-    container_name: appglueckspot-api-prod
+    container_name: alea-api-prod
     depends_on:
       postgres:
         condition: service_healthy
@@ -101,7 +101,7 @@ services:
       timeout: 10s
       retries: 3
     networks:
-      - appglueckspot-network
+      - alea-network
     logging:
       driver: "json-file"
       options:
@@ -114,7 +114,7 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
       target: production
-    container_name: appglueckspot-web-prod
+    container_name: alea-web-prod
     depends_on:
       - backend
     environment:
@@ -129,12 +129,12 @@ services:
       timeout: 10s
       retries: 3
     networks:
-      - appglueckspot-network
+      - alea-network
 
   # Nginx Reverse Proxy (optional, recommended for production)
   nginx:
     image: nginx:alpine
-    container_name: appglueckspot-nginx
+    container_name: alea-nginx
     ports:
       - "80:80"
       - "443:443"
@@ -147,7 +147,7 @@ services:
       - frontend
     restart: unless-stopped
     networks:
-      - appglueckspot-network
+      - alea-network
 
 volumes:
   postgres_data_prod:
@@ -158,5 +158,5 @@ volumes:
     driver: local
 
 networks:
-  appglueckspot-network:
+  alea-network:
     driver: bridge

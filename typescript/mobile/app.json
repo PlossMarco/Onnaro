@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "AppGlückspot",
-    "slug": "appglueckspot",
+    "name": "Alea",
+    "slug": "alea",
     "version": "2.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
@@ -11,13 +11,13 @@
     "ios": {
       "supportsTabletMode": true,
       "supportsIteration": true,
-      "bundleIdentifier": "com.appglueckspot.ios",
+      "bundleIdentifier": "com.alea.ios",
       "entitlements": {
         "aps-environment": "production"
       }
     },
     "android": {
-      "package": "com.appglueckspot.android",
+      "package": "com.alea.android",
       "permissions": [
         "INTERNET",
         "RECEIVE_BOOT_COMPLETED"
@@ -37,6 +37,6 @@
         "projectId": "your-project-id-here"
       }
     },
-    "scheme": "appglueckspot"
+    "scheme": "alea"
   }
 }

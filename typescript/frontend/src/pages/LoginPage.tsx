@@ -60,7 +60,7 @@ export default function LoginPage() {
     <div className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800 flex items-center justify-center p-4">
       <div className="w-full max-w-md bg-slate-800 rounded-lg shadow-2xl p-8">
         <h1 className="text-4xl font-bold text-center mb-2 text-amber-400">
-          🎰 AppGlückspot
+          🎰 Alea
         </h1>
         <p className="text-center text-slate-400 mb-8">
           Watch • Collect • Win

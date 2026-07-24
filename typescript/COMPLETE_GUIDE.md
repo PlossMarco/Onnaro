@@ -1,4 +1,4 @@
-# 🎯 AppGlückspot v2 - Complete Implementation Guide
+# 🎯 Alea v2 - Complete Implementation Guide
 
 **Die fertige, produktionsreife Lottery App mit Web + Mobile!**
 
@@ -279,7 +279,7 @@ GET /api/analytics/retention
 cd typescript
 
 # 1. Create Heroku app
-heroku create appglueckspot
+heroku create alea
 
 # 2. Add database
 heroku addons:create heroku-postgresql:standard-0
@@ -307,10 +307,10 @@ heroku run npm run migration:run
 
 ```bash
 # 1. Initialize
-eb init -p "Node.js 18" appglueckspot
+eb init -p "Node.js 18" alea
 
 # 2. Create environment
-eb create appglueckspot-prod
+eb create alea-prod
 
 # 3. Configure RDS
 # In AWS Console:

@@ -1,4 +1,4 @@
-# AppGlückspot v2 - TypeScript/Full-Stack
+# Alea v2 - TypeScript/Full-Stack
 
 Modern, cloud-ready lottery gaming platform built with **NestJS** + **React** + **PostgreSQL**.
 
@@ -86,7 +86,7 @@ typescript/
 ### Core Business Logic (Migrated from .NET)
 - ✅ User registration & authentication (BCrypt)
 - ✅ Email password reset (cryptographic tokens)
-- ✅ Video stacking (1→2→4→8→16 exponential)
+- ✅ Video reward cycle (1→2→4→8, repeats permanently, no daily cap)
 - ✅ Daily login bonus (+1 ticket/day)
 - ✅ 7-day streak bonus (+2 tickets, then reset)
 - ✅ Weighted draw algorithm
@@ -207,7 +207,7 @@ npm run docker:down
 - `password` (BCrypt hash)
 - `tickets` (decimal)
 - `consecutiveLoginDays` (for 7-day streak)
-- `videoStreakCount` (1-5, resets daily)
+- `videoStreakCount` (videos watched today, resets at midnight)
 - `resetCode`, `resetCodeExpiry` (password reset)
 
 ### Pots Table
@@ -246,7 +246,7 @@ DB_HOST=your-db-host
 DB_PORT=5432
 DB_USER=postgres
 DB_PASSWORD=your-password
-DB_NAME=appglueckspot
+DB_NAME=alea
 JWT_SECRET=your-production-secret
 NODE_ENV=production
 ```

@@ -16,7 +16,7 @@ jobs:
         image: postgres:16-alpine
         env:
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: appglueckspot_test
+          POSTGRES_DB: alea_test
         options: >-
           --health-cmd pg_isready
           --health-interval 10s
@@ -51,7 +51,7 @@ jobs:
           DB_PORT: 5432
           DB_USER: postgres
           DB_PASSWORD: postgres
-          DB_NAME: appglueckspot_test
+          DB_NAME: alea_test
 
   build:
     needs: test
@@ -75,7 +75,7 @@ jobs:
         with:
           context: ./typescript/backend
           push: true
-          tags: ${{ secrets.DOCKER_HUB_USERNAME }}/appglueckspot-backend:latest
+          tags: ${{ secrets.DOCKER_HUB_USERNAME }}/alea-backend:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -84,7 +84,7 @@ jobs:
         with:
           context: ./typescript/frontend
           push: true
-          tags: ${{ secrets.DOCKER_HUB_USERNAME }}/appglueckspot-frontend:latest
+          tags: ${{ secrets.DOCKER_HUB_USERNAME }}/alea-frontend:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -108,7 +108,7 @@ jobs:
           ssh-keyscan -H $SSH_HOST >> ~/.ssh/known_hosts
 
           ssh -i ~/.ssh/id_rsa $SSH_USER@$SSH_HOST << 'EOF'
-            cd /opt/appglueckspot/typescript
+            cd /opt/alea/typescript
             git pull origin main
             docker-compose pull
             docker-compose up -d

@@ -1,4 +1,4 @@
-# 🚀 AppGlückspot TypeScript - Deployment Guide
+# 🚀 Alea TypeScript - Deployment Guide
 
 Complete step-by-step guide to deploy the full-stack TypeScript application to production.
 
@@ -78,12 +78,12 @@ Create `.env.production` in both backend and frontend directories.
 **Backend (.env.production):**
 ```env
 # Database
-DATABASE_URL=postgresql://user:password@host:5432/appglueckspot
+DATABASE_URL=postgresql://user:password@host:5432/alea
 DB_HOST=postgres.your-domain.com
 DB_PORT=5432
-DB_USERNAME=appglueckspot_prod
+DB_USERNAME=alea_prod
 DB_PASSWORD=<GENERATE_STRONG_PASSWORD>
-DB_NAME=appglueckspot_prod
+DB_NAME=alea_prod
 
 # JWT
 JWT_SECRET=<GENERATE_RANDOM_32_CHARS>
@@ -107,7 +107,7 @@ STRIPE_SECRET_KEY=<YOUR_STRIPE_KEY>
 **Frontend (.env.production):**
 ```env
 VITE_API_URL=https://api.your-domain.com
-VITE_APP_NAME=AppGlückspot
+VITE_APP_NAME=Alea
 NODE_ENV=production
 ```
 
@@ -117,14 +117,14 @@ NODE_ENV=production
 
 **Using DigitalOcean Managed PostgreSQL:**
 1. Create managed PostgreSQL cluster
-2. Get connection string: `postgresql://user:pass@host:5432/appglueckspot`
+2. Get connection string: `postgresql://user:pass@host:5432/alea`
 3. Add to `.env.production`
 
 **Using AWS RDS:**
 1. Create RDS PostgreSQL instance
 2. Enable public access (restrict by security group)
 3. Get endpoint: `mydb.xxxxx.us-east-1.rds.amazonaws.com`
-4. Connection string: `postgresql://user:pass@endpoint:5432/appglueckspot`
+4. Connection string: `postgresql://user:pass@endpoint:5432/alea`
 
 **Using Heroku Postgres:**
 1. `heroku addons:create heroku-postgresql:standard-0`
@@ -141,9 +141,9 @@ sudo apt update && sudo apt install postgresql postgresql-contrib -y
 
 # Create database and user
 sudo -u postgres psql
-CREATE DATABASE appglueckspot_prod;
-CREATE USER appglueckspot_prod WITH PASSWORD '<STRONG_PASSWORD>';
-GRANT ALL PRIVILEGES ON DATABASE appglueckspot_prod TO appglueckspot_prod;
+CREATE DATABASE alea_prod;
+CREATE USER alea_prod WITH PASSWORD '<STRONG_PASSWORD>';
+GRANT ALL PRIVILEGES ON DATABASE alea_prod TO alea_prod;
 \q
 ```
 
@@ -165,11 +165,11 @@ psql -h $DB_HOST -U $DB_USERNAME -d $DB_NAME -c "\dt"
         List of relations
  Schema | Name | Type  | Owner
 --------+------+-------+-------
- public | user | table | appglueckspot_prod
- public | pot  | table | appglueckspot_prod
- public | draw | table | appglueckspot_prod
- public | participation | table | appglueckspot_prod
- public | audit_log | table | appglueckspot_prod
+ public | user | table | alea_prod
+ public | pot  | table | alea_prod
+ public | draw | table | alea_prod
+ public | participation | table | alea_prod
+ public | audit_log | table | alea_prod
 (5 rows)
 ```
 
@@ -181,14 +181,14 @@ psql -h $DB_HOST -U $DB_USERNAME -d $DB_NAME -c "\dt"
 
 ```bash
 # Backend Dockerfile (already exists: typescript/backend/Dockerfile)
-docker build -t appglueckspot-backend:latest typescript/backend
+docker build -t alea-backend:latest typescript/backend
 
 # Frontend Dockerfile (already exists: typescript/frontend/Dockerfile)
-docker build -t appglueckspot-frontend:latest typescript/frontend
+docker build -t alea-frontend:latest typescript/frontend
 
 # Tag for registry (Docker Hub, ECR, etc.)
-docker tag appglueckspot-backend:latest your-registry/appglueckspot-backend:latest
-docker push your-registry/appglueckspot-backend:latest
+docker tag alea-backend:latest your-registry/alea-backend:latest
+docker push your-registry/alea-backend:latest
 ```
 
 ### 3.2 Docker Compose for Production
@@ -201,7 +201,7 @@ version: '3.8'
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: appglueckspot-postgres
+    container_name: alea-postgres
     environment:
       POSTGRES_USER: ${DB_USERNAME}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
@@ -218,8 +218,8 @@ services:
       retries: 5
 
   backend:
-    image: your-registry/appglueckspot-backend:latest
-    container_name: appglueckspot-api
+    image: your-registry/alea-backend:latest
+    container_name: alea-api
     environment:
       DATABASE_URL: postgresql://${DB_USERNAME}:${DB_PASSWORD}@postgres:5432/${DB_NAME}
       JWT_SECRET: ${JWT_SECRET}
@@ -233,8 +233,8 @@ services:
     restart: always
 
   frontend:
-    image: your-registry/appglueckspot-frontend:latest
-    container_name: appglueckspot-web
+    image: your-registry/alea-frontend:latest
+    container_name: alea-web
     environment:
       VITE_API_URL: https://api.your-domain.com
     ports:
@@ -281,23 +281,23 @@ docker-compose -f docker-compose.prod.yml logs -f frontend
 heroku login
 
 # 2. Create app
-heroku create appglueckspot-prod
+heroku create alea-prod
 
 # 3. Add PostgreSQL addon
-heroku addons:create heroku-postgresql:standard-0 --app appglueckspot-prod
+heroku addons:create heroku-postgresql:standard-0 --app alea-prod
 
 # 4. Set environment variables
-heroku config:set JWT_SECRET=<GENERATED> --app appglueckspot-prod
-heroku config:set NODE_ENV=production --app appglueckspot-prod
+heroku config:set JWT_SECRET=<GENERATED> --app alea-prod
+heroku config:set NODE_ENV=production --app alea-prod
 
 # 5. Deploy from git
 git push heroku main
 
 # 6. Run migrations
-heroku run "npm run migration:run" --app appglueckspot-prod
+heroku run "npm run migration:run" --app alea-prod
 
 # 7. Check logs
-heroku logs --tail --app appglueckspot-prod
+heroku logs --tail --app alea-prod
 ```
 
 **Frontend on Vercel/Netlify:**
@@ -321,8 +321,8 @@ heroku logs --tail --app appglueckspot-prod
 2. **Push Docker images:**
    ```bash
    docker login -u <username> docker.io
-   docker tag appglueckspot-backend your-username/appglueckspot-backend:latest
-   docker push your-username/appglueckspot-backend:latest
+   docker tag alea-backend your-username/alea-backend:latest
+   docker push your-username/alea-backend:latest
    ```
 
 3. **Deploy with docker-compose.prod.yml:**
@@ -335,7 +335,7 @@ heroku logs --tail --app appglueckspot-prod
 4. **Setup reverse proxy (nginx):**
    ```bash
    sudo apt install nginx
-   sudo nano /etc/nginx/sites-available/appglueckspot
+   sudo nano /etc/nginx/sites-available/alea
    ```
 
    ```nginx
@@ -400,15 +400,15 @@ heroku logs --tail --app appglueckspot-prod
 
 2. **Create ECR repositories:**
    ```bash
-   aws ecr create-repository --repository-name appglueckspot-backend --region us-east-1
-   aws ecr create-repository --repository-name appglueckspot-frontend --region us-east-1
+   aws ecr create-repository --repository-name alea-backend --region us-east-1
+   aws ecr create-repository --repository-name alea-frontend --region us-east-1
    ```
 
 3. **Push Docker images:**
    ```bash
    aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin <account-id>.dkr.ecr.us-east-1.amazonaws.com
-   docker tag appglueckspot-backend <account-id>.dkr.ecr.us-east-1.amazonaws.com/appglueckspot-backend:latest
-   docker push <account-id>.dkr.ecr.us-east-1.amazonaws.com/appglueckspot-backend:latest
+   docker tag alea-backend <account-id>.dkr.ecr.us-east-1.amazonaws.com/alea-backend:latest
+   docker push <account-id>.dkr.ecr.us-east-1.amazonaws.com/alea-backend:latest
    ```
 
 4. **Create ECS cluster + task definitions** (see AWS ECS documentation)
@@ -446,13 +446,13 @@ curl https://your-domain.com
 
 ```bash
 # Heroku
-heroku logs --tail --app appglueckspot-prod
+heroku logs --tail --app alea-prod
 
 # Docker
 docker-compose -f docker-compose.prod.yml logs -f backend
 
 # AWS CloudWatch
-aws logs tail /ecs/appglueckspot-backend --follow
+aws logs tail /ecs/alea-backend --follow
 ```
 
 ---
@@ -470,7 +470,7 @@ aws logs tail /ecs/appglueckspot-backend --follow
 
 ```sql
 -- Restrict public access
-ALTER ROLE appglueckspot_prod WITH PASSWORD '<NEW_STRONG_PASSWORD>';
+ALTER ROLE alea_prod WITH PASSWORD '<NEW_STRONG_PASSWORD>';
 
 -- Enable SSL
 -- Ensure SSL=required in connection string
@@ -561,7 +561,7 @@ psql $DATABASE_URL -c "SELECT 1"
 
 ```bash
 # Check logs
-docker logs appglueckspot-api
+docker logs alea-api
 
 # Common issues:
 # 1. Database not ready → Add health checks

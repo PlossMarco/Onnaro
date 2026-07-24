@@ -1,4 +1,4 @@
-# 🚀 AppGlückspot TypeScript - Local Setup Guide
+# 🚀 Alea TypeScript - Local Setup Guide
 
 ## Prerequisites
 
@@ -18,12 +18,12 @@
 psql -U postgres
 
 # Create database
-CREATE DATABASE appglueckspot;
+CREATE DATABASE alea;
 
 # Create user (optional, for better security)
-CREATE USER appglueckspot WITH PASSWORD 'your_password_here';
-ALTER ROLE appglueckspot WITH CREATEDB;
-GRANT ALL PRIVILEGES ON DATABASE appglueckspot TO appglueckspot;
+CREATE USER alea WITH PASSWORD 'your_password_here';
+ALTER ROLE alea WITH CREATEDB;
+GRANT ALL PRIVILEGES ON DATABASE alea TO alea;
 
 # Exit
 \q
@@ -51,7 +51,7 @@ DB_HOST=localhost
 DB_PORT=5432
 DB_USER=postgres
 DB_PASSWORD=your_password
-DB_NAME=appglueckspot
+DB_NAME=alea
 JWT_SECRET=your_random_secret_key
 PAYPAL_SANDBOX=true
 BACKEND_URL=http://localhost:3000
@@ -175,7 +175,7 @@ curl -X POST http://localhost:3000/api/auth/login \
 ### "Cannot connect to database"
 - Check PostgreSQL is running: `psql -U postgres`
 - Verify DB_HOST, DB_PORT, DB_USER, DB_PASSWORD in `.env`
-- Try: `psql -U postgres -h localhost -d appglueckspot`
+- Try: `psql -U postgres -h localhost -d alea`
 
 ### "Port 3000 already in use"
 ```bash

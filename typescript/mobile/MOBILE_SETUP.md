@@ -1,6 +1,6 @@
 # 📱 React Native Mobile App Setup
 
-Complete setup guide for the AppGlückspot Native Mobile App
+Complete setup guide for the Alea Native Mobile App
 
 ## 🚀 Quick Start
 
@@ -189,7 +189,7 @@ Edit `app.json`:
 ```json
 {
   "expo": {
-    "name": "AppGlückspot"
+    "name": "Alea"
   }
 }
 ```
@@ -240,7 +240,7 @@ emulator -avd <device_name>
 Configure routes in `app.json`:
 ```json
 {
-  "scheme": "appglueckspot",
+  "scheme": "alea",
   "notification": {
     "icon": "./assets/notification-icon.png"
   }
@@ -249,9 +249,9 @@ Configure routes in `app.json`:
 
 Then use:
 ```
-appglueckspot://stake/123
-appglueckspot://winners
-appglueckspot://profile
+alea://stake/123
+alea://winners
+alea://profile
 ```
 
 ## 📚 Useful Links

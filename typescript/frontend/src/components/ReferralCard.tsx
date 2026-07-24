@@ -41,7 +41,7 @@ export const ReferralCard: React.FC = () => {
   const shareVia = (platform: string) => {
     if (!referralInfo) return;
 
-    const text = `Join me in AppGlückspot! Use my referral link and we both get rewards! ${referralInfo.referralLink}`;
+    const text = `Join me in Alea! Use my referral link and we both get rewards! ${referralInfo.referralLink}`;
     const encoded = encodeURIComponent(text);
 
     const urls: Record<string, string> = {

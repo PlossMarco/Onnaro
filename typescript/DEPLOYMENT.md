@@ -1,6 +1,6 @@
-# 🚀 Deployment Guide - AppGlückspot v2
+# 🚀 Deployment Guide - Alea v2
 
-Complete guide for deploying AppGlückspot to production.
+Complete guide for deploying Alea to production.
 
 ## 🎯 Deployment Options
 
@@ -17,7 +17,7 @@ Complete guide for deploying AppGlückspot to production.
 heroku login
 
 # Create app
-heroku create appglueckspot
+heroku create alea
 
 # Add PostgreSQL
 heroku addons:create heroku-postgresql:standard-0
@@ -25,7 +25,7 @@ heroku addons:create heroku-postgresql:standard-0
 # Set environment variables
 heroku config:set NODE_ENV=production
 heroku config:set JWT_SECRET=$(openssl rand -base64 32)
-heroku config:set FRONTEND_URL=https://appglueckspot.herokuapp.com
+heroku config:set FRONTEND_URL=https://alea.herokuapp.com
 
 # Deploy
 git push heroku main
@@ -52,10 +52,10 @@ heroku logs --tail
 
 ```bash
 # Initialize EB
-eb init -p "Node.js 18 running on 64bit Amazon Linux 2" appglueckspot
+eb init -p "Node.js 18 running on 64bit Amazon Linux 2" alea
 
 # Create environment
-eb create appglueckspot-prod
+eb create alea-prod
 
 # Set environment variables
 eb setenv NODE_ENV=production
@@ -111,8 +111,8 @@ eb open
 npm run docker:build
 
 # 2. Push to registry (Docker Hub, etc.)
-docker tag typescript_backend dockerhub/appglueckspot-backend:latest
-docker push dockerhub/appglueckspot-backend:latest
+docker tag typescript_backend dockerhub/alea-backend:latest
+docker push dockerhub/alea-backend:latest
 
 # 3. On VPS, pull and run with docker-compose
 docker-compose -f docker-compose.prod.yml up -d
@@ -132,7 +132,7 @@ docker-compose -f docker-compose.prod.yml up -d
 #### AWS RDS
 ```bash
 aws rds create-db-instance \
-  --db-instance-identifier appglueckspot-db \
+  --db-instance-identifier alea-db \
   --db-instance-class db.t3.micro \
   --engine postgres \
   --master-username postgres \
@@ -141,7 +141,7 @@ aws rds create-db-instance \
 
 #### DigitalOcean Managed Database
 ```bash
-doctl databases create appglueckspot-db \
+doctl databases create alea-db \
   --engine pg \
   --region nyc1 \
   --version 14
@@ -166,7 +166,7 @@ DB_HOST=your-db-host.rds.amazonaws.com
 DB_PORT=5432
 DB_USER=postgres
 DB_PASSWORD=<very-strong-password>
-DB_NAME=appglueckspot
+DB_NAME=alea
 
 # JWT
 JWT_SECRET=<base64-encoded-32-bytes>
@@ -386,7 +386,7 @@ jobs:
         uses: akhileshns/heroku-deploy@v3.12.12
         with:
           heroku_api_key: ${{secrets.HEROKU_API_KEY}}
-          heroku_app_name: appglueckspot
+          heroku_app_name: alea
           heroku_email: ${{secrets.HEROKU_EMAIL}}
 
       - name: Run migrations
@@ -432,7 +432,7 @@ jobs:
 4. **Database Backup**
    ```bash
    # AWS RDS
-   aws rds create-db-snapshot --db-instance-identifier appglueckspot-db
+   aws rds create-db-snapshot --db-instance-identifier alea-db
    ```
 
 ---
@@ -457,7 +457,7 @@ NODE_OPTIONS=--max-old-space-size=1024 npm start
 ### Slow Queries
 ```sql
 -- Enable query logging
-ALTER DATABASE appglueckspot SET log_min_duration_statement = 1000;
+ALTER DATABASE alea SET log_min_duration_statement = 1000;
 
 -- View logs
 SELECT query, mean_exec_time FROM pg_stat_statements ORDER BY mean_exec_time DESC;

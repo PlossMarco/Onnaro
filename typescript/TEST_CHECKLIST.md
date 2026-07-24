@@ -1,4 +1,4 @@
-# ✅ AppGlückspot TypeScript - Test Checklist
+# ✅ Alea TypeScript - Test Checklist
 
 ## Pre-Launch Verification
 
@@ -11,7 +11,7 @@
 
 ### 2️⃣ Database
 - [ ] PostgreSQL running (`psql -U postgres`)
-- [ ] Database `appglueckspot` exists
+- [ ] Database `alea` exists
 - [ ] Run migrations: `npm run migration:run`
 - [ ] Tables created (check with `\dt` in psql)
 

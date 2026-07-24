@@ -59,7 +59,7 @@ import { CacheService } from './common/services/cache.service';
       ...(process.env.DB_TYPE === 'sqlite'
         ? {
             type: 'sqlite' as const,
-            database: process.env.DB_NAME || 'appglueckspot.db',
+            database: process.env.DB_NAME || 'alea.db',
           }
         : {
             type: 'postgres' as const,
@@ -67,7 +67,7 @@ import { CacheService } from './common/services/cache.service';
             port: parseInt(process.env.DB_PORT || '5432'),
             username: process.env.DB_USER || 'postgres',
             password: process.env.DB_PASSWORD || 'postgres',
-            database: process.env.DB_NAME || 'appglueckspot',
+            database: process.env.DB_NAME || 'alea',
           }),
       entities: [User, Pot, Draw, Participation, AuditLog, Friend, NotificationPreference, Wallet, PaymentMethod, Withdrawal, Transaction, ReferralReward],
       synchronize: process.env.NODE_ENV !== 'production',

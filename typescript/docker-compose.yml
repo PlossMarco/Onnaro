@@ -3,9 +3,9 @@ version: '3.8'
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: appglueckspot-db
+    container_name: alea-db
     environment:
-      POSTGRES_DB: appglueckspot
+      POSTGRES_DB: alea
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:
@@ -22,7 +22,7 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: appglueckspot-api
+    container_name: alea-api
     depends_on:
       postgres:
         condition: service_healthy
@@ -31,7 +31,7 @@ services:
       DB_PORT: 5432
       DB_USER: postgres
       DB_PASSWORD: postgres
-      DB_NAME: appglueckspot
+      DB_NAME: alea
       NODE_ENV: development
     ports:
       - "3000:3000"
@@ -43,7 +43,7 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    container_name: appglueckspot-web
+    container_name: alea-web
     depends_on:
       - backend
     environment:
@@ -58,4 +58,4 @@ volumes:
 
 networks:
   default:
-    name: appglueckspot-network
+    name: alea-network

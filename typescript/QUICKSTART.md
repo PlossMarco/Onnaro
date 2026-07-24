@@ -1,4 +1,4 @@
-# 🚀 Quick Start Guide - AppGlückspot v2
+# 🚀 Quick Start Guide - Alea v2
 
 **Get the app running in 5 minutes!**
 
@@ -206,7 +206,7 @@ typescript/
 ## 🔐 Default Environment
 
 ```
-DATABASE: appglueckspot
+DATABASE: alea
 USER: postgres
 PASSWORD: postgres
 ```
@@ -237,7 +237,7 @@ PASSWORD: postgres
 ### 4. Watch Ads (Demo)
 - Go to "Home" page
 - Click "Watch Ad & Earn Tickets"
-- Get tickets (1→2→4→8→16 exponential)
+- Get tickets (1→2→4→8, then the cycle starts over)
 
 ### 5. Admin Dashboard
 - Go to "Admin" page

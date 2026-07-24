@@ -17,7 +17,7 @@ export default function Layout() {
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center gap-8">
               <Link to="/" className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-blue-500">
-                🎰 AppGlückspot
+                🎰 Alea
               </Link>
               <div className="hidden md:flex gap-6">
                 <NavLink to="/" label="Home" />

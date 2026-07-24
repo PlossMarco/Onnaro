@@ -52,7 +52,7 @@ export default function HomePage() {
       <div className="bg-slate-800 border-b border-slate-700 p-6">
         <div className="max-w-6xl mx-auto flex justify-between items-center">
           <h1 className="text-3xl font-bold text-amber-400">
-            🎰 AppGlückspot
+            🎰 Alea
           </h1>
           <div className="text-white">
             <p className="font-bold">{user?.name}</p>

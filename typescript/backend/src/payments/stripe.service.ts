@@ -33,7 +33,7 @@ export class StripeService {
         amount: Math.round(amountInCents * 100), // Convert to cents
         currency: 'eur',
         destination: bankAccountToken, // Connected account ID
-        description: 'AppGlückspot withdrawal',
+        description: 'Alea withdrawal',
       });
 
       this.logger.log(`Stripe transfer created: ${transfer.id}`);
