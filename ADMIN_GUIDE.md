@@ -2,24 +2,36 @@
 
 Operational guide for running Alea: where to look, what the numbers mean, and what to watch so the ticket economy stays solvent.
 
-> ⚠️ **There is no admin role.** `AdminController` and `AuditController` are protected by `JwtGuard` only, and the `User` entity has no `isAdmin` or `role` field. Every logged-in user can read the full audit log and call the withdrawal-approval endpoints — the `// Admin only` comments in the controllers are wishful thinking, not enforcement. This must be fixed before the app is public.
-
 ---
 
 ## Access
 
-The admin view is a page in the web frontend, not in the mobile app:
+The admin views are pages in the web frontend, not in the mobile app:
 
 ```
-http://localhost:5173/admin
+http://localhost:5173/admin            pots and audit log
+http://localhost:5173/admin/payments   withdrawal approvals
 ```
 
-It requires a login (any account, see the warning above).
+Both require an account flagged as administrator. `AdminGuard` authenticates the token and then reads `isAdmin` from the database on every request — not from the token, so withdrawing the right takes effect immediately instead of when the 24-hour token expires. Deactivated accounts are refused even when flagged.
 
-### What the page offers
+Without the flag the API answers `403 Administrator access required`; ordinary endpoints keep working normally.
 
-- **Manage Pots** — prize and payout time of the four pots
-- **Audit Logs** — the last 100 events, filterable by event type
+### Granting administrator rights
+
+Deliberately only possible directly in the database — no API route sets this flag, so a compromised registration or profile endpoint can never mint an administrator:
+
+```bash
+docker exec alea-db psql -U postgres -d alea \
+  -c "UPDATE users SET \"isAdmin\" = true WHERE email = 'you@example.com';"
+```
+
+Revoking works the same way with `false` and applies to the next request.
+
+### What the pages offer
+
+- **`/admin`** — prize and payout time of the four pots, plus the last 100 audit events with an event-type filter
+- **`/admin/payments`** — pending withdrawals with approve and reject
 
 ---
 
@@ -68,7 +80,7 @@ POST /api/admin/withdrawals/:id/reject
 GET  /api/admin/payments/stats
 ```
 
-> ⚠️ **The UI for this is a stub.** `AdminPaymentsPage.tsx` has its API calls commented out, renders mock data, and reports success via `alert()` without contacting the backend. It is also not wired into the router in `App.tsx`, so it cannot be reached. Until that is finished, approve withdrawals through the API directly — the page will happily tell you a payout succeeded when nothing happened.
+The page at `/admin/payments` drives them. It refreshes the list only after the backend confirms an approval, so a failure shows as an error rather than a false success.
 
 **Fees:** PayPal 2.5 %, Stripe 1.5 %, deducted from the requested amount. No minimum or maximum withdrawal is enforced anywhere in the code; with fees being percentage-based, a request for a few cents is possible and pointless. Adding limits is listed as a to-do in `typescript/PAYOUTS.md`.
 
@@ -145,7 +157,6 @@ The next tick settles it, at most 60 seconds later.
 
 ## Known Gaps
 
-1. **No admin role** — every authenticated user reaches the admin endpoints.
-2. **Withdrawal UI is a stub** — approvals only work through the API.
-3. **No withdrawal limits** — neither minimum nor maximum is enforced.
-4. **No automated coverage** for the scheduler or the payment flows; both are verified manually.
+1. **No withdrawal limits** — neither minimum nor maximum is enforced, while fees are percentage-based.
+2. **No automated coverage** for the scheduler, the admin guard or the payment flows; all are verified manually.
+3. **Payout providers are not connected for real money** — PayPal and Stripe run against test credentials.

@@ -58,6 +58,7 @@ Feature modules, each with controller + service: `auth`, `users`, `pots`, `parti
 - **`draws/draw.scheduler.ts`** — cron on every minute, settles pots whose payout time has passed. A pot without participants is rolled over rather than drawn, otherwise its past payout date would retrigger on every tick. This is also how a draw is tested without waiting: move a pot's `payout` into the past and wait one minute.
 - **Database** — PostgreSQL by default, database `alea`. `DB_TYPE=sqlite` switches to a serverless local file; entity column types are picked from `DB_TYPE` at import time, which is why `main.ts` loads dotenv before any module import. `synchronize` is on outside production, so entity changes reach the schema without a migration.
 - **Auth** — JWT, 24 h expiry, `jwt.guard.ts`. Passwords are bcrypt-hashed. `ClassSerializerInterceptor` strips `@Exclude()` fields (password, reset codes) from every response; new secrets on entities need that decorator or they leak through the API.
+- **`auth/admin.guard.ts`** — guards `AdminController` and `AuditController`. It reads `isAdmin` from the database on every request rather than from the token, so revoking the right takes effect immediately instead of when the 24-hour token expires; deactivated accounts are refused even when flagged. Nothing in the API sets the flag — that is deliberate, it is granted by SQL only. Any new admin route belongs behind this guard, never behind `JwtGuard`.
 
 ### Mobile (`typescript/mobile`)
 
@@ -81,6 +82,5 @@ There is no automated coverage of the draw scheduler, the payment flows, or the 
 ## Open Points
 
 - No domain is registered. `appglueckspot.de` still appears in `.env.production.example` and the deploy workflow as a placeholder.
-- **No admin role exists.** `AdminController` and `AuditController` guard with `JwtGuard` only and `User` has no `isAdmin`/`role` field, so any logged-in user can read the audit log and approve withdrawals. The `// Admin only` comments enforce nothing.
-- `AdminPaymentsPage.tsx` is a stub: its API calls are commented out, it renders mock data, reports success through `alert()`, and is not wired into the router. Withdrawals can only be approved through the API.
 - No withdrawal minimum or maximum is enforced, while fees are percentage-based.
+- Payout providers run against test credentials; no real money moves yet.

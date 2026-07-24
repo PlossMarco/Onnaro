@@ -6,6 +6,7 @@ import HomePage from './pages/HomePage';
 import StakePage from './pages/StakePage';
 import WinnersPage from './pages/WinnersPage';
 import AdminPage from './pages/AdminPage';
+import { AdminPaymentsPage } from './pages/AdminPaymentsPage';
 import ProfilePage from './pages/ProfilePage';
 import Layout from './components/Layout';
 
@@ -24,6 +25,7 @@ function App() {
             <Route path="/stake" element={<StakePage />} />
             <Route path="/winners" element={<WinnersPage />} />
             <Route path="/admin" element={<AdminPage />} />
+            <Route path="/admin/payments" element={<AdminPaymentsPage />} />
             <Route path="/profile" element={<ProfilePage />} />
           </Route>
         ) : (

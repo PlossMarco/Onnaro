@@ -21,6 +21,7 @@ import { AuthController } from './auth/auth.controller';
 import { JwtStrategy } from './auth/jwt.strategy';
 import { AuditService } from './audit/audit.service';
 import { AuditController } from './audit/audit.controller';
+import { AdminGuard } from './auth/admin.guard';
 import { DrawsService } from './draws/draws.service';
 import { DrawsController } from './draws/draws.controller';
 import { DrawScheduler } from './draws/draw.scheduler';
@@ -97,6 +98,8 @@ import { CacheService } from './common/services/cache.service';
   providers: [
     AuthService,
     JwtStrategy,
+    // Needed here because AuditController lives in this module
+    AdminGuard,
     PotsSeeder,
     DrawScheduler,
     AuditService,

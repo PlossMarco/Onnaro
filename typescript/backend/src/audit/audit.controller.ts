@@ -1,10 +1,14 @@
 import { Controller, Get, Query, UseGuards } from '@nestjs/common';
 import { AuditService } from './audit.service';
 import { AuditEventType } from '../entities/audit-log.entity';
-import { JwtGuard } from '../auth/jwt.guard';
+import { AdminGuard } from '../auth/admin.guard';
 
+/**
+ * The audit log carries every user's activity, so reading it is an
+ * administrator's right, not an authenticated user's.
+ */
 @Controller('api/audit')
-@UseGuards(JwtGuard)
+@UseGuards(AdminGuard)
 export class AuditController {
   constructor(private auditService: AuditService) {}
 

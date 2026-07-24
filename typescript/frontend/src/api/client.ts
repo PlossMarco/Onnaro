@@ -150,6 +150,28 @@ class ApiClient {
     return response.data;
   }
 
+  // Admin endpoints — the backend rejects these with 403 unless the account
+  // is flagged as an administrator.
+  async getAdminWithdrawals(status: string = 'PENDING'): Promise<any[]> {
+    const response = await this.client.get<any[]>(
+      `/admin/withdrawals?status=${encodeURIComponent(status)}`,
+    );
+    return response.data;
+  }
+
+  async approveWithdrawal(id: number): Promise<void> {
+    await this.client.post(`/admin/withdrawals/${id}/approve`);
+  }
+
+  async rejectWithdrawal(id: number): Promise<void> {
+    await this.client.post(`/admin/withdrawals/${id}/reject`);
+  }
+
+  async getPaymentStats(): Promise<any> {
+    const response = await this.client.get('/admin/payments/stats');
+    return response.data;
+  }
+
   // Payment endpoints
   async getPaymentMethods(): Promise<any[]> {
     const response = await this.client.get<any[]>('/payments/payment-methods');

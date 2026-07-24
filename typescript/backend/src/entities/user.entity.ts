@@ -38,6 +38,12 @@ export class User {
   @Column({ default: true })
   active: boolean;
 
+  // Grants access to the audit log and to approving withdrawals. Never set
+  // through the API — only directly in the database, so a compromised
+  // registration or profile endpoint can never mint an administrator.
+  @Column({ default: false })
+  isAdmin: boolean;
+
   // Login Streak & Gamification
   @Column({ default: 0 })
   consecutiveLoginDays: number;

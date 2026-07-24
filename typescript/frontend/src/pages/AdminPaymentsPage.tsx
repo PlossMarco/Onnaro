@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { client } from '../api/client';
 
 interface Withdrawal {
   id: number;
@@ -6,6 +7,7 @@ interface Withdrawal {
   amount: number;
   netAmount: number;
   feeAmount: number;
+  feePercentage: number;
   status: string;
   paymentType: string;
   paymentMethod: {
@@ -18,46 +20,66 @@ interface Withdrawal {
   requestedAt: string;
 }
 
+/** Postgres returns DECIMAL columns as strings — never call toFixed on them raw. */
+const eur = (value: number | string) => Number(value ?? 0).toFixed(2);
+
 export function AdminPaymentsPage() {
-  const [withdrawals] = useState<Withdrawal[]>([]);
+  const [withdrawals, setWithdrawals] = useState<Withdrawal[]>([]);
   const [filter, setFilter] = useState<string>('PENDING');
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [busyId, setBusyId] = useState<number | null>(null);
 
   useEffect(() => {
     loadWithdrawals();
   }, [filter]);
 
+  const describe = (err: any, fallback: string) => {
+    if (err?.response?.status === 403) {
+      return 'This account is not an administrator.';
+    }
+    return err?.response?.data?.message || fallback;
+  };
+
   const loadWithdrawals = async () => {
     try {
       setLoading(true);
-      // const data = await client.get(`/admin/withdrawals?status=${filter}`);
-      // setWithdrawals(data);
-    } catch (error) {
-      alert('Failed to load withdrawals');
+      setError('');
+      setWithdrawals(await client.getAdminWithdrawals(filter));
+    } catch (err) {
+      setWithdrawals([]);
+      setError(describe(err, 'Could not load withdrawals.'));
     } finally {
       setLoading(false);
     }
   };
 
-  const handleApprove = async () => {
-    if (!confirm('Approve this withdrawal?')) return;
-    try {
-      // await client.post(`/admin/withdrawals/${id}/approve`);
-      alert('Withdrawal approved!');
-      await loadWithdrawals();
-    } catch (error) {
-      alert('Failed to approve withdrawal');
-    }
-  };
+  /**
+   * Approving moves real money, so the list is only refreshed after the
+   * backend confirms. A failure must never read as success.
+   */
+  const decide = async (id: number, action: 'approve' | 'reject') => {
+    const verb = action === 'approve' ? 'Approve' : 'Reject';
+    if (!confirm(`${verb} withdrawal #${id}?`)) return;
 
-  const handleReject = async () => {
-    if (!confirm('Reject this withdrawal?')) return;
     try {
-      // await client.post(`/admin/withdrawals/${id}/reject`);
-      alert('Withdrawal rejected!');
+      setBusyId(id);
+      setError('');
+      setNotice('');
+
+      if (action === 'approve') {
+        await client.approveWithdrawal(id);
+      } else {
+        await client.rejectWithdrawal(id);
+      }
+
+      setNotice(`Withdrawal #${id} ${action === 'approve' ? 'approved' : 'rejected'}.`);
       await loadWithdrawals();
-    } catch (error) {
-      alert('Failed to reject withdrawal');
+    } catch (err) {
+      setError(describe(err, `Could not ${action} withdrawal #${id}.`));
+    } finally {
+      setBusyId(null);
     }
   };
 
@@ -76,6 +98,17 @@ export function AdminPaymentsPage() {
   return (
     <div className="min-h-screen bg-slate-900 p-4 overflow-auto">
       <h2 className="text-2xl font-bold text-white mb-4">💳 Withdrawal Approvals</h2>
+
+      {error && (
+        <div className="bg-red-900/50 border border-red-700 text-red-200 p-3 rounded mb-4">
+          {error}
+        </div>
+      )}
+      {notice && (
+        <div className="bg-green-900/50 border border-green-700 text-green-200 p-3 rounded mb-4">
+          {notice}
+        </div>
+      )}
 
       {/* Filter Tabs */}
       <div className="flex gap-2 mb-4 flex-wrap">
@@ -103,8 +136,8 @@ export function AdminPaymentsPage() {
             <div key={withdrawal.id} className="bg-slate-800 p-4 rounded-lg">
               <div className="flex justify-between items-start mb-3">
                 <div>
-                  <p className="text-white font-bold">{withdrawal.user.name}</p>
-                  <p className="text-sm text-slate-400">{withdrawal.user.email}</p>
+                  <p className="text-white font-bold">{withdrawal.user?.name}</p>
+                  <p className="text-sm text-slate-400">{withdrawal.user?.email}</p>
                 </div>
                 <div className={`px-3 py-1 rounded ${getStatusColor(withdrawal.status)}`}>
                   <p className="text-white text-xs font-bold">{withdrawal.status}</p>
@@ -114,22 +147,22 @@ export function AdminPaymentsPage() {
               <div className="bg-slate-700 p-3 rounded space-y-2 mb-4">
                 <div className="flex justify-between">
                   <p className="text-slate-400">Amount</p>
-                  <p className="text-white font-bold">€{withdrawal.amount.toFixed(2)}</p>
+                  <p className="text-white font-bold">€{eur(withdrawal.amount)}</p>
                 </div>
                 <div className="flex justify-between">
-                  <p className="text-slate-400">Fee ({withdrawal.feeAmount}%)</p>
-                  <p className="text-red-400">-€{withdrawal.feeAmount.toFixed(2)}</p>
+                  <p className="text-slate-400">Fee ({withdrawal.feePercentage}%)</p>
+                  <p className="text-red-400">-€{eur(withdrawal.feeAmount)}</p>
                 </div>
                 <div className="border-t border-slate-600 pt-2 flex justify-between">
                   <p className="text-slate-300 font-bold">Net</p>
-                  <p className="text-green-400 font-bold">€{withdrawal.netAmount.toFixed(2)}</p>
+                  <p className="text-green-400 font-bold">€{eur(withdrawal.netAmount)}</p>
                 </div>
               </div>
 
               <div className="mb-3">
                 <p className="text-sm text-slate-400 mb-1">Payment Method</p>
                 <p className="text-white">
-                  {withdrawal.paymentType}: {withdrawal.paymentMethod.displayName}
+                  {withdrawal.paymentType}: {withdrawal.paymentMethod?.displayName}
                 </p>
               </div>
 
@@ -140,14 +173,16 @@ export function AdminPaymentsPage() {
               {withdrawal.status === 'PENDING' && (
                 <div className="flex gap-2">
                   <button
-                    onClick={() => handleApprove()}
-                    className="flex-1 bg-green-600 hover:bg-green-700 p-2 rounded text-white font-bold transition"
+                    onClick={() => decide(withdrawal.id, 'approve')}
+                    disabled={busyId === withdrawal.id}
+                    className="flex-1 bg-green-600 hover:bg-green-700 disabled:opacity-50 p-2 rounded text-white font-bold transition"
                   >
                     ✅ Approve
                   </button>
                   <button
-                    onClick={() => handleReject()}
-                    className="flex-1 bg-red-600 hover:bg-red-700 p-2 rounded text-white font-bold transition"
+                    onClick={() => decide(withdrawal.id, 'reject')}
+                    disabled={busyId === withdrawal.id}
+                    className="flex-1 bg-red-600 hover:bg-red-700 disabled:opacity-50 p-2 rounded text-white font-bold transition"
                   >
                     ❌ Reject
                   </button>
