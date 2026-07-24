@@ -81,4 +81,6 @@ There is no automated coverage of the draw scheduler, the payment flows, or the 
 ## Open Points
 
 - No domain is registered. `appglueckspot.de` still appears in `.env.production.example` and the deploy workflow as a placeholder.
-- `USER_GUIDE.md` and `ADMIN_GUIDE.md` in the repository root still describe the old desktop version and its superseded ticket rules (five steps up to 16 tickets, daily cap). Do not cite them as a source for current behaviour.
+- **No admin role exists.** `AdminController` and `AuditController` guard with `JwtGuard` only and `User` has no `isAdmin`/`role` field, so any logged-in user can read the audit log and approve withdrawals. The `// Admin only` comments enforce nothing.
+- `AdminPaymentsPage.tsx` is a stub: its API calls are commented out, it renders mock data, reports success through `alert()`, and is not wired into the router. Withdrawals can only be approved through the API.
+- No withdrawal minimum or maximum is enforced, while fees are percentage-based.

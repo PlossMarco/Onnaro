@@ -90,7 +90,7 @@ Two suites need dev dependencies that are not installed: `auth.integration.spec.
 | `typescript/mobile/MOBILE_SETUP.md` | mobile app, dev build, AdMob |
 | `CHANGELOG.md` | version history |
 
-`USER_GUIDE.md` and `ADMIN_GUIDE.md` still describe the earlier desktop version and its superseded ticket rules; they are pending a rewrite.
+`USER_GUIDE.md` covers the app from a player's side, `ADMIN_GUIDE.md` the operational side — audit events, withdrawals, and the CPM the whole model hangs on.
 
 ---
 
