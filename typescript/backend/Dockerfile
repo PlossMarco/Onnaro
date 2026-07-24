@@ -1,22 +1,36 @@
-FROM node:18-alpine
+# Build context is typescript/, not typescript/backend — the npm workspace has
+# a single lockfile at the repository root, and `npm ci` refuses to run without
+# it. The previous version built from backend/ and installed with
+# --only=production before running the Nest compiler, so it could never have
+# worked: the compiler lives in devDependencies.
 
-WORKDIR /app
+FROM node:22-alpine AS build
+WORKDIR /repo
 
-# Copy package files
-COPY package*.json ./
+# Manifests first — this layer only changes when dependencies do.
+COPY package.json package-lock.json ./
+COPY backend/package.json backend/
+COPY frontend/package.json frontend/
+RUN npm ci
 
-# Install dependencies
-RUN npm ci --only=production
+COPY backend ./backend
+RUN npm run build --workspace backend
 
-# Copy source
-COPY src ./src
-COPY tsconfig.json ./
+FROM node:22-alpine AS production
+WORKDIR /repo
+ENV NODE_ENV=production
 
-# Build
-RUN npm run build
+COPY package.json package-lock.json ./
+COPY backend/package.json backend/
+COPY frontend/package.json frontend/
+RUN npm ci --omit=dev && npm cache clean --force
 
-# Expose port
+COPY --from=build /repo/backend/dist ./backend/dist
+
+WORKDIR /repo/backend
+USER node
 EXPOSE 3000
 
-# Start app
-CMD ["npm", "start"]
+# Straight to node, not through npm: a wrapper process swallows signals, and
+# the container would then take the full timeout to stop on every deploy.
+CMD ["node", "dist/main.js"]

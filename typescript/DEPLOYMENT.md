@@ -1,8 +1,71 @@
 # 🚀 Deployment Guide - Alea v2
 
-Complete guide for deploying Alea to production.
+## The intended way: one server, docker compose, Caddy
 
-## 🎯 Deployment Options
+`docker-compose.prod.yml` is the deployment this project is built for. Everything below that section is older material about Heroku, Elastic Beanstalk and similar; treat it as reference, not as instructions.
+
+**On the server** (a €4–5/month VPS is enough — the stack is small):
+
+```bash
+# 1. Docker
+curl -fsSL https://get.docker.com | sh
+
+# 2. Code
+git clone <repo> /opt/alea && cd /opt/alea/typescript
+
+# 3. Configuration
+cp .env.production.example .env && nano .env      # DOMAIN, ACME_EMAIL, passwords
+openssl rand -base64 48                           # for JWT_SECRET
+
+# 4. Start
+docker compose -f docker-compose.prod.yml up -d --build
+```
+
+**Before the first start**, the DNS records must already point at the server:
+
+```
+A    playalea.de       → server IP
+A    api.playalea.de   → server IP
+A    www.playalea.de   → server IP
+```
+
+Caddy requests the certificates on startup, and Let's Encrypt verifies them over port 80. Without working DNS the request fails and it retries with a backoff — the site then answers on HTTP only.
+
+**What runs:**
+
+| Container | Reachable from |
+| --- | --- |
+| `alea-proxy` (Caddy) | the internet, ports 80/443 |
+| `alea-api` | the proxy only |
+| `alea-web` | the proxy only |
+| `alea-db`, `alea-cache` | the other containers only |
+
+The database is deliberately not published. To reach it, go through the host:
+
+```bash
+docker exec -it alea-db psql -U alea -d alea
+```
+
+**Checks after a deploy:**
+
+```bash
+curl https://api.playalea.de/health          # {"status":"ok","database":"ok",…}
+docker compose -f docker-compose.prod.yml ps  # all containers healthy
+docker logs alea-proxy | grep -i certificate  # TLS obtained
+docker logs alea-api | grep DrawScheduler     # draws are being settled
+```
+
+**Backup** — the whole state is one volume:
+
+```bash
+docker exec alea-db pg_dump -U alea alea | gzip > alea-$(date +%F).sql.gz
+```
+
+Losing `caddy_data` costs nothing but a fresh certificate request; losing `postgres_data` costs everything.
+
+---
+
+## 🎯 Older Deployment Options (reference)
 
 ### Option 1: Heroku (Easiest)
 

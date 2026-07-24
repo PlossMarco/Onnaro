@@ -1,93 +1,156 @@
-version: '3.8'
+# Production stack for Alea — one server, five containers.
+#
+#   docker compose -f docker-compose.prod.yml up -d --build
+#
+# Only Caddy publishes ports. Database, cache, API and web server talk over the
+# internal Docker network and are unreachable from the internet — the main
+# difference to the development compose file, which exposes Postgres on 5432.
+#
+# Requires a .env next to this file; see .env.production.example.
 
 services:
   postgres:
-    image: postgres:15-alpine
+    image: postgres:16-alpine
+    container_name: alea-db
     environment:
-      POSTGRES_USER: ${DB_USER:-postgres}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
-      POSTGRES_DB: ${DB_NAME:-alea}
+      POSTGRES_DB: ${DB_NAME:?set DB_NAME}
+      POSTGRES_USER: ${DB_USER:?set DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    ports:
-      - "5432:5432"
-    restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres}"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 10s
       timeout: 5s
       retries: 5
+    restart: unless-stopped
+    logging: &logging
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
   redis:
     image: redis:7-alpine
-    ports:
-      - "6379:6379"
+    container_name: alea-cache
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:?set REDIS_PASSWORD}
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
     volumes:
       - redis_data:/data
-    restart: unless-stopped
-    command: redis-server --appendonly yes
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD-SHELL", "redis-cli -a $${REDIS_PASSWORD} ping | grep -q PONG"]
       interval: 10s
       timeout: 5s
       retries: 5
+    restart: unless-stopped
+    logging: *logging
 
   backend:
     build:
       context: .
-      dockerfile: typescript/backend/Dockerfile
-    environment:
-      NODE_ENV: production
-      PORT: 3000
-      DB_HOST: postgres
-      DB_PORT: 5432
-      DB_USER: ${DB_USER:-postgres}
-      DB_PASSWORD: ${DB_PASSWORD:-postgres}
-      DB_NAME: ${DB_NAME:-alea}
-      JWT_SECRET: ${JWT_SECRET}
-      JWT_EXPIRY: 24h
-      REDIS_HOST: redis
-      REDIS_PORT: 6379
-      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
-      SMTP_HOST: ${SMTP_HOST}
-      SMTP_PORT: ${SMTP_PORT:-587}
-      SMTP_USER: ${SMTP_USER}
-      SMTP_PASS: ${SMTP_PASS}
-      SMTP_FROM: ${SMTP_FROM:-noreply@appglueckspot.com}
-    ports:
-      - "3000:3000"
+      dockerfile: backend/Dockerfile
+    container_name: alea-api
     depends_on:
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
-    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
+      FRONTEND_URL: https://${DOMAIN:?set DOMAIN}
+
+      # Economy — overrides the defaults in config/economy.ts. Change these only
+      # together, and only after redoing the arithmetic documented in that file.
+      TICKET_VALUE_EUR: ${TICKET_VALUE_EUR:-0.0015}
+      AD_CPM: ${AD_CPM:-6}
+      MIN_WITHDRAWAL_EUR: ${MIN_WITHDRAWAL_EUR:-5}
+
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER}
+      SMTP_PASS: ${SMTP_PASS}
+      SMTP_FROM: ${SMTP_FROM}
+
+      PAYPAL_CLIENT_ID: ${PAYPAL_CLIENT_ID}
+      PAYPAL_CLIENT_SECRET: ${PAYPAL_CLIENT_SECRET}
+      PAYPAL_MODE: ${PAYPAL_MODE:-sandbox}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
+
+      RECAPTCHA_SECRET_KEY: ${RECAPTCHA_SECRET_KEY}
+      RECAPTCHA_MIN_SCORE: ${RECAPTCHA_MIN_SCORE:-0.5}
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:3000/health"]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 40s
+    restart: unless-stopped
+    logging: *logging
 
   frontend:
     build:
-      context: ./typescript/frontend
-      dockerfile: Dockerfile
-    environment:
-      VITE_API_URL: ${VITE_API_URL:-http://localhost:3000/api}
-    ports:
-      - "5173:5173"
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        # Vite bakes this into the bundle at build time — passing it as a
+        # runtime variable, as the previous file did, has no effect at all.
+        VITE_API_URL: https://api.${DOMAIN}/api
+        VITE_RECAPTCHA_SITE_KEY: ${RECAPTCHA_SITE_KEY:-}
+    container_name: alea-web
     depends_on:
       - backend
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:5173"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
     restart: unless-stopped
+    logging: *logging
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: alea-proxy
+    depends_on:
+      - backend
+      - frontend
+    environment:
+      DOMAIN: ${DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"   # HTTP/3
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data      # issued certificates — losing this re-requests them
+      - caddy_config:/config
+      - caddy_logs:/var/log/caddy
+    restart: unless-stopped
+    logging: *logging
 
 volumes:
   postgres_data:
-    driver: local
   redis_data:
-    driver: local
+  caddy_data:
+  caddy_config:
+  caddy_logs:
 
 networks:
   default:
-    name: alea
-    driver: bridge
+    name: alea-network

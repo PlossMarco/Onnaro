@@ -1,0 +1,70 @@
+# Reverse proxy and TLS for Alea.
+#
+# Caddy obtains and renews Let's Encrypt certificates on its own — there is
+# nothing to install, renew or cron. That matters here because Android blocks
+# cleartext HTTP, so the mobile app cannot talk to the API without valid TLS.
+#
+# DOMAIN and ACME_EMAIL come from the environment (see .env.production.example).
+# With DOMAIN=playalea.de this serves:
+#
+#   https://playalea.de         the web frontend, including the admin pages
+#   https://api.playalea.de     the REST API the mobile app talks to
+#
+# Certificates are issued on first start, which requires ports 80 and 443 to be
+# reachable from the internet and the DNS A record to already point here.
+
+{
+	# Where Let's Encrypt sends expiry warnings. An invalid address means no
+	# warning when renewal breaks.
+	email {$ACME_EMAIL}
+}
+
+# --- API ---------------------------------------------------------------------
+
+api.{$DOMAIN} {
+	encode gzip zstd
+
+	# The app sends its JWT in the Authorization header; nothing here may cache.
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+
+	reverse_proxy backend:3000 {
+		health_uri /health
+		health_interval 30s
+		health_timeout 5s
+	}
+
+	log {
+		output file /var/log/caddy/api.log {
+			roll_size 10MiB
+			roll_keep 5
+		}
+	}
+}
+
+# --- Web frontend ------------------------------------------------------------
+
+{$DOMAIN}, www.{$DOMAIN} {
+	encode gzip zstd
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	reverse_proxy frontend:5173
+
+	log {
+		output file /var/log/caddy/web.log {
+			roll_size 10MiB
+			roll_keep 5
+		}
+	}
+}
