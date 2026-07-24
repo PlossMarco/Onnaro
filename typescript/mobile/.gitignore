@@ -2,6 +2,13 @@ node_modules/
 .expo/
 .expo-shared/
 dist/
+
+# Von `expo prebuild` erzeugt und jederzeit daraus wiederherstellbar. Nicht von
+# Hand bearbeiten — alles Native wird über app.config.js gesteuert, sonst gehen
+# Änderungen beim nächsten prebuild verloren.
+android/
+ios/
+
 npm-debug.*
 *.jks
 *.p8

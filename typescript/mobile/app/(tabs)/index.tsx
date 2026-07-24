@@ -1,21 +1,45 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, RefreshControl } from 'react-native';
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  RefreshControl,
+  ActivityIndicator,
+} from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuthStore } from '../../src/store/auth.store';
 import { client } from '../../src/api/client';
+import { adsService } from '../../src/services/ads.service';
 import { Pot } from '../../src/types';
 import PotCard from '../../src/components/PotCard';
 
 const POT_ORDER = ['TAG', 'WOCHE', 'MONAT', 'JAHR'];
 
+/** What the main button is doing, which decides its label and whether it reacts. */
+type AdPhase = 'idle' | 'loading' | 'playing' | 'crediting';
+
+const AD_LABELS: Record<AdPhase, string> = {
+  idle: 'Watch Ad & Earn Tickets',
+  loading: 'Loading ad…',
+  playing: 'Playing…',
+  crediting: 'Adding your ticket…',
+};
+
 export default function HomeScreen() {
   const { user, updateUser } = useAuthStore();
   const [pots, setPots] = useState<Pot[]>([]);
   const [refreshing, setRefreshing] = useState(false);
+  const [adPhase, setAdPhase] = useState<AdPhase>('idle');
+  const [adNotice, setAdNotice] = useState<string | null>(null);
 
   useEffect(() => {
     loadData();
+
+    // Asks for consent where the law requires it and preloads the first video,
+    // so the button does not sit spinning the first time it is pressed.
+    adsService.initialize();
   }, []);
 
   const loadData = async () => {
@@ -37,12 +61,39 @@ export default function HomeScreen() {
     setRefreshing(false);
   };
 
+  /**
+   * The ticket is only requested after Google reports the reward as earned.
+   * Anyone who closes the video early leaves with nothing, which is what keeps
+   * the payout ratio behind the ticket cycle intact.
+   */
   const handleWatchAd = async () => {
+    if (adPhase !== 'idle') {
+      return;
+    }
+
+    setAdNotice(null);
+    setAdPhase(adsService.ready ? 'playing' : 'loading');
+
     try {
+      const earned = await adsService.showRewarded();
+
+      if (!earned) {
+        setAdNotice('No ticket — the video was not watched to the end.');
+        return;
+      }
+
+      setAdPhase('crediting');
+      const before = user?.tickets ?? 0;
       const updated = await client.addTicket();
       updateUser(updated);
+
+      const gained = updated.tickets - before;
+      setAdNotice(gained > 0 ? `+${gained} ticket${gained === 1 ? '' : 's'}` : null);
     } catch (error) {
-      console.error('Failed to add ticket:', error);
+      console.error('Failed to reward ad view:', error);
+      setAdNotice('Something went wrong. Please try again.');
+    } finally {
+      setAdPhase('idle');
     }
   };
 
@@ -115,7 +166,11 @@ export default function HomeScreen() {
 
         {/* Haupt-Aktion */}
         <View className="items-center py-8">
-          <TouchableOpacity onPress={handleWatchAd} activeOpacity={0.85}>
+          <TouchableOpacity
+            onPress={handleWatchAd}
+            activeOpacity={0.85}
+            disabled={adPhase !== 'idle'}
+          >
             <LinearGradient
               colors={['#F5D07A', '#C9962F']}
               style={{
@@ -129,12 +184,22 @@ export default function HomeScreen() {
                 shadowRadius: 20,
                 shadowOffset: { width: 0, height: 0 },
                 elevation: 12,
+                opacity: adPhase === 'idle' ? 1 : 0.6,
               }}
             >
-              <Ionicons name="play" size={40} color="#0A1020" style={{ marginLeft: 4 }} />
+              {adPhase === 'idle' ? (
+                <Ionicons name="play" size={40} color="#0A1020" style={{ marginLeft: 4 }} />
+              ) : (
+                <ActivityIndicator size="large" color="#0A1020" />
+              )}
             </LinearGradient>
           </TouchableOpacity>
-          <Text className="text-gold mt-3 text-base">Watch Ad &amp; Earn Tickets</Text>
+
+          <Text className="text-gold mt-3 text-base">{AD_LABELS[adPhase]}</Text>
+
+          {adNotice && (
+            <Text className="text-muted mt-1 text-sm text-center px-8">{adNotice}</Text>
+          )}
         </View>
 
         {/* Statistikleiste */}
