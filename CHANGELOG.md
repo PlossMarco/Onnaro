@@ -1,6 +1,39 @@
 # Changelog
 
-All notable changes to AppGlückspot are documented here.
+All notable changes are documented here. The product was released as AppGlückspot and renamed to Alea in July 2026; entries from before that date use the old name.
+
+## [2.0.0] - 2026-07-24
+
+### 🔄 Rewrite
+
+The WPF desktop application was replaced by a full-stack system: NestJS + TypeORM against PostgreSQL, a React web client, and a React Native app built with Expo. All business logic was ported; the .NET projects were removed.
+
+### 🏷️ Renamed to Alea
+
+- Web and mobile UI, all email templates, PayPal and Stripe payout descriptions
+- Packages `alea-ts`, `alea-backend`, `alea-frontend`, `alea-mobile`
+- Docker containers `alea-db`, `alea-api`, `alea-web`, network `alea-network`
+- Database renamed from `appglueckspot` to `alea`, contents preserved
+- Android package `com.alea.android`, iOS bundle `com.alea.ios`, URL scheme `alea://`
+- No production domain registered yet — `appglueckspot.de` remains a placeholder in the deployment templates
+
+### 💰 Ticket Economy Reworked
+
+- Video rewards now run a permanently repeating cycle of four steps (1→2→4→8) instead of five steps with a daily cap. Four steps is the longest cycle that still finances itself at a conservative €6 CPM.
+- A ticket is worth €0.0015 of prize money, which puts the payout ratio at 69 % of ad revenue.
+- Stake limits removed: any number of tickets, any number of times.
+- The constants and their derivation live in `config/economy.ts`, guarded by `ticket.rules.spec.ts`.
+
+### 📱 Mobile
+
+- Rewarded video ads via AdMob — the only revenue source. A ticket is credited only after Google confirms the reward.
+- EU consent flow before any ad request; personalised ads only after explicit consent.
+- Runs on Google's official test IDs until an AdMob account exists.
+
+### ⏱️ Draws
+
+- Draws are settled by a backend scheduler running every minute, replacing the UI timer.
+- Pots without participants are rolled over instead of drawn.
 
 ## [1.0.0] - 2026-07-17
 
