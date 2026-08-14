@@ -66,6 +66,26 @@ export const VIDEO_CYCLE_LENGTH = 4;
  */
 export const MIN_WITHDRAWAL_EUR = parseFloat(process.env.MIN_WITHDRAWAL_EUR || '5');
 
+/**
+ * Most we will pay out to one user within 24 hours, in euros.
+ *
+ * Unlike the minimum this is not about fees — our percentage cut scales on its
+ * own. It bounds the damage: a stolen account, or a bug in the ticket economy
+ * that credits far too much, can drain at most this much before a human sees
+ * it. Everything above it is not refused, only slowed down to the next day.
+ *
+ * The limit is a rolling 24-hour sum rather than a per-payout ceiling, because
+ * a per-payout ceiling is defeated by asking ten times in a row.
+ *
+ * €100 is far above what play can produce — €5 already takes about four months
+ * of eight videos a day — so only pot winnings ever come close. A yearly-pot
+ * winner is paid over several days, which is a deliberate trade for having the
+ * cap at all.
+ */
+export const MAX_WITHDRAWAL_PER_DAY_EUR = parseFloat(
+  process.env.MAX_WITHDRAWAL_PER_DAY_EUR || '100',
+);
+
 /** Convert a ticket amount to the prize money it represents. */
 export function ticketsToEur(tickets: number): number {
   return tickets * TICKET_VALUE_EUR;

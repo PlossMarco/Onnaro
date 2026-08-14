@@ -9,7 +9,7 @@ import { Transaction, TransactionType } from '../entities/transaction.entity';
 import { StripeService } from './stripe.service';
 import { PayPalService } from './paypal.service';
 import { AuditService } from '../audit/audit.service';
-import { MIN_WITHDRAWAL_EUR } from '../config/economy';
+import { MIN_WITHDRAWAL_EUR, MAX_WITHDRAWAL_PER_DAY_EUR } from '../config/economy';
 
 @Injectable()
 export class PaymentService {
@@ -128,6 +128,31 @@ export class PaymentService {
     if (!(amount >= MIN_WITHDRAWAL_EUR)) {
       throw new BadRequestException(
         `Minimum withdrawal is €${MIN_WITHDRAWAL_EUR.toFixed(2)}`,
+      );
+    }
+
+    // Rolling 24-hour ceiling, see economy.ts. Failed and cancelled payouts
+    // never left the house, so they must not eat into the allowance.
+    const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    const requested = await this.withdrawalsRepository
+      .createQueryBuilder('withdrawal')
+      .leftJoin('withdrawal.user', 'user')
+      .select('COALESCE(SUM(withdrawal.amount), 0)', 'sum')
+      .where('user.id = :userId', { userId })
+      .andWhere('withdrawal.requestedAt >= :since', { since })
+      .andWhere('withdrawal.status NOT IN (:...ignored)', {
+        ignored: [WithdrawalStatus.FAILED, WithdrawalStatus.CANCELLED],
+      })
+      .getRawOne<{ sum: string }>();
+
+    // SUM comes back as a string from the driver and bypasses the entity's
+    // decimal transformer, so it has to be parsed here.
+    const alreadyRequested = parseFloat(requested?.sum ?? '0');
+    if (!(alreadyRequested + amount <= MAX_WITHDRAWAL_PER_DAY_EUR)) {
+      const remaining = Math.max(0, MAX_WITHDRAWAL_PER_DAY_EUR - alreadyRequested);
+      throw new BadRequestException(
+        `Withdrawals are limited to €${MAX_WITHDRAWAL_PER_DAY_EUR.toFixed(2)} per 24 hours; ` +
+          `€${remaining.toFixed(2)} remaining`,
       );
     }
 
