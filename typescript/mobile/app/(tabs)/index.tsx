@@ -133,7 +133,7 @@ export default function HomeScreen() {
             className="text-5xl font-bold text-gold-light"
             style={{ letterSpacing: 8 }}
           >
-            ALEA
+            ONNARO
           </Text>
 
           <View className="flex-row items-center my-3">

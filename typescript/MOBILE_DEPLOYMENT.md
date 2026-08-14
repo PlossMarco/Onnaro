@@ -1,4 +1,4 @@
-# 📱 Alea Mobile - Google Play Store & App Store Deployment
+# 📱 Onnaro Mobile - Google Play Store & App Store Deployment
 
 Complete step-by-step guide to deploy React Native mobile app to production.
 
@@ -58,8 +58,8 @@ Or update in `app.json`:
 ```json
 {
   "expo": {
-    "name": "Alea",
-    "slug": "alea",
+    "name": "Onnaro",
+    "slug": "onnaro",
     "version": "1.0.0",
     "extra": {
       "apiUrl": "https://api.your-domain.com"
@@ -112,9 +112,9 @@ expo run:ios
 cd typescript/mobile
 
 # Generate keystore file (do this ONCE, keep it safe!)
-keytool -genkey -v -keystore alea-key.keystore \
+keytool -genkey -v -keystore onnaro-key.keystore \
   -keyalg RSA -keysize 2048 -validity 10000 \
-  -alias alea
+  -alias onnaro
 
 # When prompted:
 # - Key password: <CREATE_STRONG_PASSWORD>
@@ -126,11 +126,11 @@ keytool -genkey -v -keystore alea-key.keystore \
 # - Country: US
 # - Confirm: yes
 
-# Output: alea-key.keystore (BACKUP THIS FILE!)
+# Output: onnaro-key.keystore (BACKUP THIS FILE!)
 ```
 
 **🔐 IMPORTANT:**
-- Save `alea-key.keystore` in secure location (not in git!)
+- Save `onnaro-key.keystore` in secure location (not in git!)
 - Save passwords in password manager
 - If lost, you **cannot re-upload to Play Store** without creating new app listing
 - Need this file for every update
@@ -150,8 +150,8 @@ cd android
 
 # Sign APK
 jarsigner -verbose -sigalg SHA1withRSA -digestalg SHA1 \
-  -keystore alea-key.keystore \
-  app-release-unsigned.apk alea
+  -keystore onnaro-key.keystore \
+  app-release-unsigned.apk onnaro
 
 # Verify signature
 jarsigner -verify -verbose app-release.apk
@@ -166,7 +166,7 @@ jarsigner -verify -verbose app-release.apk
 
 2. **Create new app:**
    - Click "Create app"
-   - App name: "Alea"
+   - App name: "Onnaro"
    - Default language: English
    - App type: Games → Casual
    - Free vs. paid: Free
@@ -176,7 +176,7 @@ jarsigner -verify -verbose app-release.apk
    - Short description (80 chars): "Daily lottery drawings with real payouts!"
    - Full description (4000 chars):
      ```
-     Alea is a fun, interactive lottery game where you can:
+     Onnaro is a fun, interactive lottery game where you can:
      - Purchase tickets daily/weekly/monthly/yearly
      - Win real money rewards
      - Track your wins in history
@@ -330,7 +330,7 @@ pod install
 cd ..
 npx react-native run-ios --configuration Release
 
-# Output: Alea.ipa (ready for App Store)
+# Output: Onnaro.ipa (ready for App Store)
 ```
 
 ### 4.4 Upload to App Store Connect
@@ -340,7 +340,7 @@ npx react-native run-ios --configuration Release
 # Download: https://apps.apple.com/app/transporter/id1450874784
 
 # Or via command line:
-xcrun altool --upload-app -f Alea.ipa \
+xcrun altool --upload-app -f Onnaro.ipa \
   -t ios -u your-apple-id@example.com \
   -p your-app-specific-password
 ```
@@ -352,9 +352,9 @@ xcrun altool --upload-app -f Alea.ipa \
 3. Click "+"  → "New App"
 4. Fill in:
    - Platform: iOS
-   - Name: Alea
-   - Bundle ID: com.alea
-   - SKU: alea-001
+   - Name: Onnaro
+   - Bundle ID: com.onnaro
+   - SKU: onnaro-001
    - User access: Full access
 
 5. Fill in app information (same as Google Play)
@@ -492,7 +492,7 @@ echo $API_URL
 curl https://api.your-domain.com/health
 
 # Check logs in emulator
-adb logcat | grep Alea
+adb logcat | grep Onnaro
 ```
 
 ### Upload to Play Store Failed

@@ -1,6 +1,6 @@
-# User Guide — Alea
+# User Guide — Onnaro
 
-Alea is a lottery you never pay for. You earn tickets by watching ads and by showing up, stake them on a pot, and a draw decides who takes it. Every cent of prize money comes from ad revenue, which is also why the prizes are small — this guide tells you exactly how small, because a lottery that hides its numbers is not worth playing.
+Onnaro is a lottery you never pay for. You earn tickets by watching ads and by showing up, stake them on a pot, and a draw decides who takes it. Every cent of prize money comes from ad revenue, which is also why the prizes are small — this guide tells you exactly how small, because a lottery that hides its numbers is not worth playing.
 
 ---
 
@@ -53,7 +53,7 @@ In practice:
 | 8 videos in a day | 30 | €0.045 |
 | 8 videos a day for a week, plus logins | 218 | €0.33 |
 
-A dedicated week of watching is worth roughly a third of a euro. Alea is a game with a real payout, not an income. If you are looking to earn money, your time is worth more elsewhere — and we would rather say that here than have you work it out after a month.
+A dedicated week of watching is worth roughly a third of a euro. Onnaro is a game with a real payout, not an income. If you are looking to earn money, your time is worth more elsewhere — and we would rather say that here than have you work it out after a month.
 
 ---
 
@@ -119,7 +119,7 @@ Winnings land in your wallet. To withdraw:
 
 ## FAQ
 
-**Does Alea cost anything?**
+**Does Onnaro cost anything?**
 No. There is no way to buy tickets, and no payment details are ever requested except to pay winnings out.
 
 **Where does the prize money come from?**

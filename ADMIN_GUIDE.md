@@ -1,6 +1,6 @@
-# Admin Guide — Alea
+# Admin Guide — Onnaro
 
-Operational guide for running Alea: where to look, what the numbers mean, and what to watch so the ticket economy stays solvent.
+Operational guide for running Onnaro: where to look, what the numbers mean, and what to watch so the ticket economy stays solvent.
 
 ---
 
@@ -22,7 +22,7 @@ Without the flag the API answers `403 Administrator access required`; ordinary e
 Deliberately only possible directly in the database — no API route sets this flag, so a compromised registration or profile endpoint can never mint an administrator:
 
 ```bash
-docker exec alea-db psql -U postgres -d alea \
+docker exec onnaro-db psql -U postgres -d onnaro \
   -c "UPDATE users SET \"isAdmin\" = true WHERE email = 'you@example.com';"
 ```
 
@@ -63,7 +63,7 @@ All three parameters are optional; `limit` defaults to 100.
 Often faster than the UI:
 
 ```bash
-docker exec alea-db psql -U postgres -d alea \
+docker exec onnaro-db psql -U postgres -d onnaro \
   -c "select \"eventType\", \"userId\", details, timestamp from audit_logs order by id desc limit 20;"
 ```
 
@@ -111,14 +111,14 @@ The margin is thin: **the break-even CPM is €5.84**. The last measured figure 
 What the app would owe if every ticket in circulation were staked and won:
 
 ```bash
-docker exec alea-db psql -U postgres -d alea \
+docker exec onnaro-db psql -U postgres -d onnaro \
   -c "select sum(tickets) as tickets, round(sum(tickets)*0.0015, 2) as eur from users;"
 ```
 
 Add the tickets already sitting in pots:
 
 ```bash
-docker exec alea-db psql -U postgres -d alea \
+docker exec onnaro-db psql -U postgres -d onnaro \
   -c "select id, name, prize as staked_tickets, round(prize*0.0015, 4) as eur, payout from pots order by id;"
 ```
 
@@ -139,7 +139,7 @@ No lines at all around a payout time means the scheduler is not running — usua
 To test a draw without waiting, move a payout time into the past:
 
 ```bash
-docker exec alea-db psql -U postgres -d alea \
+docker exec onnaro-db psql -U postgres -d onnaro \
   -c "UPDATE pots SET payout = NOW() - INTERVAL '2 minutes' WHERE id = 1;"
 ```
 

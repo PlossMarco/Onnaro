@@ -34,7 +34,7 @@ export class EmailService {
   async sendEmail(options: EmailOptions): Promise<boolean> {
     try {
       await this.transporter.sendMail({
-        from: process.env.SMTP_FROM || 'noreply@appglueckspot.com',
+        from: process.env.SMTP_FROM || 'noreply@onnaro.de',
         ...options,
       });
 
@@ -62,7 +62,7 @@ export class EmailService {
         <body>
           <div class="container">
             <div class="header">
-              <h1>🎰 Welcome to Alea!</h1>
+              <h1>🎰 Welcome to Onnaro!</h1>
             </div>
             <p>Hi ${name},</p>
             <p>Your account has been successfully created. You can now start playing and winning in our lotteries!</p>
@@ -77,7 +77,7 @@ export class EmailService {
             <a href="${process.env.FRONTEND_URL}/login" class="button">Get Started</a>
             <p>Good luck! 🍀</p>
             <hr style="margin-top: 30px; border: none; border-top: 1px solid #eee;">
-            <p style="font-size: 12px; color: #999; text-align: center;">Alea © 2026</p>
+            <p style="font-size: 12px; color: #999; text-align: center;">Onnaro © 2026</p>
           </div>
         </body>
       </html>
@@ -85,7 +85,7 @@ export class EmailService {
 
     return this.sendEmail({
       to: email,
-      subject: '🎰 Welcome to Alea!',
+      subject: '🎰 Welcome to Onnaro!',
       html,
     });
   }
@@ -113,7 +113,7 @@ export class EmailService {
               <strong>⚠️ Security Note:</strong> If you didn't request this, you can safely ignore this email.
             </div>
             <hr style="margin-top: 30px; border: none; border-top: 1px solid #eee;">
-            <p style="font-size: 12px; color: #999;">Alea © 2026</p>
+            <p style="font-size: 12px; color: #999;">Onnaro © 2026</p>
           </div>
         </body>
       </html>
@@ -121,7 +121,7 @@ export class EmailService {
 
     return this.sendEmail({
       to: email,
-      subject: '🔐 Password Reset - Alea',
+      subject: '🔐 Password Reset - Onnaro',
       html,
     });
   }
@@ -154,7 +154,7 @@ export class EmailService {
             </div>
             <p>Good luck! May the odds be in your favor. 🍀</p>
             <hr style="margin-top: 30px; border: none; border-top: 1px solid #eee;">
-            <p style="font-size: 12px; color: #999;">Alea © 2026</p>
+            <p style="font-size: 12px; color: #999;">Onnaro © 2026</p>
           </div>
         </body>
       </html>
@@ -208,7 +208,7 @@ export class EmailService {
             `
             }
             <hr style="margin-top: 30px; border: none; border-top: 1px solid #eee;">
-            <p style="font-size: 12px; color: #999;">Alea © 2026</p>
+            <p style="font-size: 12px; color: #999;">Onnaro © 2026</p>
           </div>
         </body>
       </html>
@@ -249,7 +249,7 @@ export class EmailService {
             ${streakDays === 7 ? `<p><strong>🎁 You earned 2 bonus tickets!</strong></p>` : ''}
             <p>Keep the streak going! Login tomorrow to continue. 💪</p>
             <hr style="margin-top: 30px; border: none; border-top: 1px solid #eee;">
-            <p style="font-size: 12px; color: #999;">Alea © 2026</p>
+            <p style="font-size: 12px; color: #999;">Onnaro © 2026</p>
           </div>
         </body>
       </html>

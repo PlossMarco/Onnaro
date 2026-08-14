@@ -1,4 +1,4 @@
-# 🚀 Alea TypeScript - Deployment Guide
+# 🚀 Onnaro TypeScript - Deployment Guide
 
 Complete step-by-step guide to deploy the full-stack TypeScript application to production.
 
@@ -78,12 +78,12 @@ Create `.env.production` in both backend and frontend directories.
 **Backend (.env.production):**
 ```env
 # Database
-DATABASE_URL=postgresql://user:password@host:5432/alea
+DATABASE_URL=postgresql://user:password@host:5432/onnaro
 DB_HOST=postgres.your-domain.com
 DB_PORT=5432
-DB_USERNAME=alea_prod
+DB_USERNAME=onnaro_prod
 DB_PASSWORD=<GENERATE_STRONG_PASSWORD>
-DB_NAME=alea_prod
+DB_NAME=onnaro_prod
 
 # JWT
 JWT_SECRET=<GENERATE_RANDOM_32_CHARS>
@@ -107,7 +107,7 @@ STRIPE_SECRET_KEY=<YOUR_STRIPE_KEY>
 **Frontend (.env.production):**
 ```env
 VITE_API_URL=https://api.your-domain.com
-VITE_APP_NAME=Alea
+VITE_APP_NAME=Onnaro
 NODE_ENV=production
 ```
 
@@ -117,14 +117,14 @@ NODE_ENV=production
 
 **Using DigitalOcean Managed PostgreSQL:**
 1. Create managed PostgreSQL cluster
-2. Get connection string: `postgresql://user:pass@host:5432/alea`
+2. Get connection string: `postgresql://user:pass@host:5432/onnaro`
 3. Add to `.env.production`
 
 **Using AWS RDS:**
 1. Create RDS PostgreSQL instance
 2. Enable public access (restrict by security group)
 3. Get endpoint: `mydb.xxxxx.us-east-1.rds.amazonaws.com`
-4. Connection string: `postgresql://user:pass@endpoint:5432/alea`
+4. Connection string: `postgresql://user:pass@endpoint:5432/onnaro`
 
 **Using Heroku Postgres:**
 1. `heroku addons:create heroku-postgresql:standard-0`
@@ -141,9 +141,9 @@ sudo apt update && sudo apt install postgresql postgresql-contrib -y
 
 # Create database and user
 sudo -u postgres psql
-CREATE DATABASE alea_prod;
-CREATE USER alea_prod WITH PASSWORD '<STRONG_PASSWORD>';
-GRANT ALL PRIVILEGES ON DATABASE alea_prod TO alea_prod;
+CREATE DATABASE onnaro_prod;
+CREATE USER onnaro_prod WITH PASSWORD '<STRONG_PASSWORD>';
+GRANT ALL PRIVILEGES ON DATABASE onnaro_prod TO onnaro_prod;
 \q
 ```
 
@@ -165,11 +165,11 @@ psql -h $DB_HOST -U $DB_USERNAME -d $DB_NAME -c "\dt"
         List of relations
  Schema | Name | Type  | Owner
 --------+------+-------+-------
- public | user | table | alea_prod
- public | pot  | table | alea_prod
- public | draw | table | alea_prod
- public | participation | table | alea_prod
- public | audit_log | table | alea_prod
+ public | user | table | onnaro_prod
+ public | pot  | table | onnaro_prod
+ public | draw | table | onnaro_prod
+ public | participation | table | onnaro_prod
+ public | audit_log | table | onnaro_prod
 (5 rows)
 ```
 
@@ -181,14 +181,14 @@ psql -h $DB_HOST -U $DB_USERNAME -d $DB_NAME -c "\dt"
 
 ```bash
 # Backend Dockerfile (already exists: typescript/backend/Dockerfile)
-docker build -t alea-backend:latest typescript/backend
+docker build -t onnaro-backend:latest typescript/backend
 
 # Frontend Dockerfile (already exists: typescript/frontend/Dockerfile)
-docker build -t alea-frontend:latest typescript/frontend
+docker build -t onnaro-frontend:latest typescript/frontend
 
 # Tag for registry (Docker Hub, ECR, etc.)
-docker tag alea-backend:latest your-registry/alea-backend:latest
-docker push your-registry/alea-backend:latest
+docker tag onnaro-backend:latest your-registry/onnaro-backend:latest
+docker push your-registry/onnaro-backend:latest
 ```
 
 ### 3.2 Docker Compose for Production
@@ -201,7 +201,7 @@ version: '3.8'
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: alea-postgres
+    container_name: onnaro-postgres
     environment:
       POSTGRES_USER: ${DB_USERNAME}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
@@ -218,8 +218,8 @@ services:
       retries: 5
 
   backend:
-    image: your-registry/alea-backend:latest
-    container_name: alea-api
+    image: your-registry/onnaro-backend:latest
+    container_name: onnaro-api
     environment:
       DATABASE_URL: postgresql://${DB_USERNAME}:${DB_PASSWORD}@postgres:5432/${DB_NAME}
       JWT_SECRET: ${JWT_SECRET}
@@ -233,8 +233,8 @@ services:
     restart: always
 
   frontend:
-    image: your-registry/alea-frontend:latest
-    container_name: alea-web
+    image: your-registry/onnaro-frontend:latest
+    container_name: onnaro-web
     environment:
       VITE_API_URL: https://api.your-domain.com
     ports:
@@ -281,23 +281,23 @@ docker-compose -f docker-compose.prod.yml logs -f frontend
 heroku login
 
 # 2. Create app
-heroku create alea-prod
+heroku create onnaro-prod
 
 # 3. Add PostgreSQL addon
-heroku addons:create heroku-postgresql:standard-0 --app alea-prod
+heroku addons:create heroku-postgresql:standard-0 --app onnaro-prod
 
 # 4. Set environment variables
-heroku config:set JWT_SECRET=<GENERATED> --app alea-prod
-heroku config:set NODE_ENV=production --app alea-prod
+heroku config:set JWT_SECRET=<GENERATED> --app onnaro-prod
+heroku config:set NODE_ENV=production --app onnaro-prod
 
 # 5. Deploy from git
 git push heroku main
 
 # 6. Run migrations
-heroku run "npm run migration:run" --app alea-prod
+heroku run "npm run migration:run" --app onnaro-prod
 
 # 7. Check logs
-heroku logs --tail --app alea-prod
+heroku logs --tail --app onnaro-prod
 ```
 
 **Frontend on Vercel/Netlify:**
@@ -321,8 +321,8 @@ heroku logs --tail --app alea-prod
 2. **Push Docker images:**
    ```bash
    docker login -u <username> docker.io
-   docker tag alea-backend your-username/alea-backend:latest
-   docker push your-username/alea-backend:latest
+   docker tag onnaro-backend your-username/onnaro-backend:latest
+   docker push your-username/onnaro-backend:latest
    ```
 
 3. **Deploy with docker-compose.prod.yml:**
@@ -335,7 +335,7 @@ heroku logs --tail --app alea-prod
 4. **Setup reverse proxy (nginx):**
    ```bash
    sudo apt install nginx
-   sudo nano /etc/nginx/sites-available/alea
+   sudo nano /etc/nginx/sites-available/onnaro
    ```
 
    ```nginx
@@ -400,15 +400,15 @@ heroku logs --tail --app alea-prod
 
 2. **Create ECR repositories:**
    ```bash
-   aws ecr create-repository --repository-name alea-backend --region us-east-1
-   aws ecr create-repository --repository-name alea-frontend --region us-east-1
+   aws ecr create-repository --repository-name onnaro-backend --region us-east-1
+   aws ecr create-repository --repository-name onnaro-frontend --region us-east-1
    ```
 
 3. **Push Docker images:**
    ```bash
    aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin <account-id>.dkr.ecr.us-east-1.amazonaws.com
-   docker tag alea-backend <account-id>.dkr.ecr.us-east-1.amazonaws.com/alea-backend:latest
-   docker push <account-id>.dkr.ecr.us-east-1.amazonaws.com/alea-backend:latest
+   docker tag onnaro-backend <account-id>.dkr.ecr.us-east-1.amazonaws.com/onnaro-backend:latest
+   docker push <account-id>.dkr.ecr.us-east-1.amazonaws.com/onnaro-backend:latest
    ```
 
 4. **Create ECS cluster + task definitions** (see AWS ECS documentation)
@@ -446,13 +446,13 @@ curl https://your-domain.com
 
 ```bash
 # Heroku
-heroku logs --tail --app alea-prod
+heroku logs --tail --app onnaro-prod
 
 # Docker
 docker-compose -f docker-compose.prod.yml logs -f backend
 
 # AWS CloudWatch
-aws logs tail /ecs/alea-backend --follow
+aws logs tail /ecs/onnaro-backend --follow
 ```
 
 ---
@@ -470,7 +470,7 @@ aws logs tail /ecs/alea-backend --follow
 
 ```sql
 -- Restrict public access
-ALTER ROLE alea_prod WITH PASSWORD '<NEW_STRONG_PASSWORD>';
+ALTER ROLE onnaro_prod WITH PASSWORD '<NEW_STRONG_PASSWORD>';
 
 -- Enable SSL
 -- Ensure SSL=required in connection string
@@ -561,7 +561,7 @@ psql $DATABASE_URL -c "SELECT 1"
 
 ```bash
 # Check logs
-docker logs alea-api
+docker logs onnaro-api
 
 # Common issues:
 # 1. Database not ready → Add health checks

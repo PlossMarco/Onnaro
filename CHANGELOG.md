@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes are documented here. The product was released as AppGlückspot and renamed to Alea in July 2026; entries from before that date use the old name.
+All notable changes are documented here. The product was released as AppGlückspot and renamed to Onnaro in July 2026; entries from before that date use the old name.
 
 ## [2.0.0] - 2026-07-24
 
@@ -8,13 +8,13 @@ All notable changes are documented here. The product was released as AppGlücksp
 
 The WPF desktop application was replaced by a full-stack system: NestJS + TypeORM against PostgreSQL, a React web client, and a React Native app built with Expo. All business logic was ported; the .NET projects were removed.
 
-### 🏷️ Renamed to Alea
+### 🏷️ Renamed to Onnaro
 
 - Web and mobile UI, all email templates, PayPal and Stripe payout descriptions
-- Packages `alea-ts`, `alea-backend`, `alea-frontend`, `alea-mobile`
-- Docker containers `alea-db`, `alea-api`, `alea-web`, network `alea-network`
-- Database renamed from `appglueckspot` to `alea`, contents preserved
-- Android package `com.alea.android`, iOS bundle `com.alea.ios`, URL scheme `alea://`
+- Packages `onnaro-ts`, `onnaro-backend`, `onnaro-frontend`, `onnaro-mobile`
+- Docker containers `onnaro-db`, `onnaro-api`, `onnaro-web`, network `onnaro-network`
+- Database renamed from `appglueckspot` to `onnaro`, contents preserved
+- Android package `com.onnaro.android`, iOS bundle `com.onnaro.ios`, URL scheme `onnaro://`
 - No production domain registered yet — `appglueckspot.de` remains a placeholder in the deployment templates
 
 ### 💰 Ticket Economy Reworked

@@ -1,8 +1,8 @@
-# 🎲 Alea — Lottery Gaming Platform
+# 🎲 Onnaro — Lottery Gaming Platform
 
 **Vision:** Menschen eine Chance auf Glück geben, OHNE in Sucht oder finanzielle Risiken zu führen.
 
-Alea is an ad-funded lottery. Users earn tickets by watching rewarded video ads and by logging in — tickets are never sold, and no user ever pays. They stake those tickets on four pots (daily, weekly, monthly, yearly), and a scheduler draws a winner as soon as a pot's payout time passes. Rewarded video is the only revenue, so prize money is capped by ad revenue by construction.
+Onnaro is an ad-funded lottery. Users earn tickets by watching rewarded video ads and by logging in — tickets are never sold, and no user ever pays. They stake those tickets on four pots (daily, weekly, monthly, yearly), and a scheduler draws a winner as soon as a pot's payout time passes. Rewarded video is the only revenue, so prize money is capped by ad revenue by construction.
 
 Stack: NestJS + TypeORM + PostgreSQL, React with Vite on the web, React Native via Expo on mobile.
 
@@ -96,4 +96,4 @@ Two suites need dev dependencies that are not installed: `auth.integration.spec.
 
 ## Status
 
-Pre-release. AdMob runs on Google's official test IDs, no production domain is registered, and the app has not been published. The Android package `com.alea.android` is fixed from the first Play Store upload onwards and must match the package registered at AdMob.
+Pre-release. AdMob runs on Google's official test IDs, no production domain is registered, and the app has not been published. The Android package `com.onnaro.android` is fixed from the first Play Store upload onwards and must match the package registered at AdMob.

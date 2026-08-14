@@ -38,7 +38,7 @@ module.exports = ({ config }) => ({
         // iOS-Tracking-Abfrage (ATT). Erscheint nur auf iOS und nur, wenn wir
         // personalisierte Anzeigen anfordern.
         userTrackingUsageDescription:
-          'Alea nutzt diese Kennung, um dir passendere Werbung zu zeigen. ' +
+          'Onnaro nutzt diese Kennung, um dir passendere Werbung zu zeigen. ' +
           'Die Anzeigen finanzieren deine kostenlosen Tickets — du kannst ' +
           'ablehnen und bekommst dann unpersonalisierte Werbung.',
 

@@ -42,7 +42,7 @@ export default function AuthScreen() {
           <Text className="text-3xl">🪙</Text>
         </View>
         <Text className="text-4xl font-bold text-gold-light" style={{ letterSpacing: 6 }}>
-          ALEA
+          ONNARO
         </Text>
         <Text className="text-muted text-center mt-3">
           Watch. Collect. <Text className="text-gold font-bold">Win.</Text>

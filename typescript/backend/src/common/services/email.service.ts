@@ -67,7 +67,7 @@ export class EmailService {
       }
 
       const info = await this.transporter.sendMail({
-        from: options.from || process.env.SMTP_FROM || 'noreply@appglueckspot.de',
+        from: options.from || process.env.SMTP_FROM || 'noreply@onnaro.de',
         to: options.to,
         subject: options.subject,
         html: options.html,
@@ -104,7 +104,7 @@ export class EmailService {
 
     return this.sendEmail({
       to: email,
-      subject: 'Password Reset Request - Alea',
+      subject: 'Password Reset Request - Onnaro',
       html,
     });
   }
@@ -118,7 +118,7 @@ export class EmailService {
     const html = `
       <div style="font-family: Arial, sans-serif; max-width: 600px;">
         <h2>Verify Your Email Address</h2>
-        <p>Welcome to Alea! Please verify your email to complete registration:</p>
+        <p>Welcome to Onnaro! Please verify your email to complete registration:</p>
         <div style="margin: 20px 0;">
           <a href="${verifyUrl}" style="background-color: #10b981; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; display: inline-block;">
             Verify Email
@@ -132,7 +132,7 @@ export class EmailService {
 
     return this.sendEmail({
       to: email,
-      subject: 'Verify Your Email - Alea',
+      subject: 'Verify Your Email - Onnaro',
       html,
     });
   }
@@ -161,7 +161,7 @@ export class EmailService {
 
     return this.sendEmail({
       to: email,
-      subject: 'Withdrawal Confirmed - Alea',
+      subject: 'Withdrawal Confirmed - Onnaro',
       html,
     });
   }
@@ -188,7 +188,7 @@ export class EmailService {
 
     return this.sendEmail({
       to: email,
-      subject: 'Referral Reward - Alea',
+      subject: 'Referral Reward - Onnaro',
       html,
     });
   }

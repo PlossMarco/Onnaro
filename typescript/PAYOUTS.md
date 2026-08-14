@@ -309,7 +309,7 @@ Hi John,
 €97.50 has been successfully transferred!
 
 It should appear in your PayPal account within 1-3 business days.
-Thank you for playing Alea! 🎰
+Thank you for playing Onnaro! 🎰
 ```
 
 **Withdrawal Failed**

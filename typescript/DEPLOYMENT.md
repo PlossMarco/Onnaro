@@ -1,4 +1,4 @@
-# 🚀 Deployment Guide - Alea v2
+# 🚀 Deployment Guide - Onnaro v2
 
 ## The intended way: one server, docker compose, Caddy
 
@@ -11,7 +11,7 @@
 curl -fsSL https://get.docker.com | sh
 
 # 2. Code
-git clone <repo> /opt/alea && cd /opt/alea/typescript
+git clone <repo> /opt/onnaro && cd /opt/onnaro/typescript
 
 # 3. Configuration
 cp .env.production.example .env && nano .env      # DOMAIN, ACME_EMAIL, passwords
@@ -24,9 +24,9 @@ docker compose -f docker-compose.prod.yml up -d --build
 **Before the first start**, the DNS records must already point at the server:
 
 ```
-A    playalea.de       → server IP
-A    api.playalea.de   → server IP
-A    www.playalea.de   → server IP
+A    onnaro.de       → server IP
+A    api.onnaro.de   → server IP
+A    www.onnaro.de   → server IP
 ```
 
 Caddy requests the certificates on startup, and Let's Encrypt verifies them over port 80. Without working DNS the request fails and it retries with a backoff — the site then answers on HTTP only.
@@ -35,30 +35,30 @@ Caddy requests the certificates on startup, and Let's Encrypt verifies them over
 
 | Container | Reachable from |
 | --- | --- |
-| `alea-proxy` (Caddy) | the internet, ports 80/443 |
-| `alea-api` | the proxy only |
-| `alea-web` | the proxy only |
-| `alea-db`, `alea-cache` | the other containers only |
+| `onnaro-proxy` (Caddy) | the internet, ports 80/443 |
+| `onnaro-api` | the proxy only |
+| `onnaro-web` | the proxy only |
+| `onnaro-db`, `onnaro-cache` | the other containers only |
 
 The database is deliberately not published. To reach it, go through the host:
 
 ```bash
-docker exec -it alea-db psql -U alea -d alea
+docker exec -it onnaro-db psql -U onnaro -d onnaro
 ```
 
 **Checks after a deploy:**
 
 ```bash
-curl https://api.playalea.de/health          # {"status":"ok","database":"ok",…}
+curl https://api.onnaro.de/health          # {"status":"ok","database":"ok",…}
 docker compose -f docker-compose.prod.yml ps  # all containers healthy
-docker logs alea-proxy | grep -i certificate  # TLS obtained
-docker logs alea-api | grep DrawScheduler     # draws are being settled
+docker logs onnaro-proxy | grep -i certificate  # TLS obtained
+docker logs onnaro-api | grep DrawScheduler     # draws are being settled
 ```
 
 **Backup** — the whole state is one volume:
 
 ```bash
-docker exec alea-db pg_dump -U alea alea | gzip > alea-$(date +%F).sql.gz
+docker exec onnaro-db pg_dump -U onnaro onnaro | gzip > onnaro-$(date +%F).sql.gz
 ```
 
 Losing `caddy_data` costs nothing but a fresh certificate request; losing `postgres_data` costs everything.
@@ -80,7 +80,7 @@ Losing `caddy_data` costs nothing but a fresh certificate request; losing `postg
 heroku login
 
 # Create app
-heroku create alea
+heroku create onnaro
 
 # Add PostgreSQL
 heroku addons:create heroku-postgresql:standard-0
@@ -88,7 +88,7 @@ heroku addons:create heroku-postgresql:standard-0
 # Set environment variables
 heroku config:set NODE_ENV=production
 heroku config:set JWT_SECRET=$(openssl rand -base64 32)
-heroku config:set FRONTEND_URL=https://alea.herokuapp.com
+heroku config:set FRONTEND_URL=https://onnaro.herokuapp.com
 
 # Deploy
 git push heroku main
@@ -115,10 +115,10 @@ heroku logs --tail
 
 ```bash
 # Initialize EB
-eb init -p "Node.js 18 running on 64bit Amazon Linux 2" alea
+eb init -p "Node.js 18 running on 64bit Amazon Linux 2" onnaro
 
 # Create environment
-eb create alea-prod
+eb create onnaro-prod
 
 # Set environment variables
 eb setenv NODE_ENV=production
@@ -174,8 +174,8 @@ eb open
 npm run docker:build
 
 # 2. Push to registry (Docker Hub, etc.)
-docker tag typescript_backend dockerhub/alea-backend:latest
-docker push dockerhub/alea-backend:latest
+docker tag typescript_backend dockerhub/onnaro-backend:latest
+docker push dockerhub/onnaro-backend:latest
 
 # 3. On VPS, pull and run with docker-compose
 docker-compose -f docker-compose.prod.yml up -d
@@ -195,7 +195,7 @@ docker-compose -f docker-compose.prod.yml up -d
 #### AWS RDS
 ```bash
 aws rds create-db-instance \
-  --db-instance-identifier alea-db \
+  --db-instance-identifier onnaro-db \
   --db-instance-class db.t3.micro \
   --engine postgres \
   --master-username postgres \
@@ -204,7 +204,7 @@ aws rds create-db-instance \
 
 #### DigitalOcean Managed Database
 ```bash
-doctl databases create alea-db \
+doctl databases create onnaro-db \
   --engine pg \
   --region nyc1 \
   --version 14
@@ -229,7 +229,7 @@ DB_HOST=your-db-host.rds.amazonaws.com
 DB_PORT=5432
 DB_USER=postgres
 DB_PASSWORD=<very-strong-password>
-DB_NAME=alea
+DB_NAME=onnaro
 
 # JWT
 JWT_SECRET=<base64-encoded-32-bytes>
@@ -449,7 +449,7 @@ jobs:
         uses: akhileshns/heroku-deploy@v3.12.12
         with:
           heroku_api_key: ${{secrets.HEROKU_API_KEY}}
-          heroku_app_name: alea
+          heroku_app_name: onnaro
           heroku_email: ${{secrets.HEROKU_EMAIL}}
 
       - name: Run migrations
@@ -495,7 +495,7 @@ jobs:
 4. **Database Backup**
    ```bash
    # AWS RDS
-   aws rds create-db-snapshot --db-instance-identifier alea-db
+   aws rds create-db-snapshot --db-instance-identifier onnaro-db
    ```
 
 ---
@@ -520,7 +520,7 @@ NODE_OPTIONS=--max-old-space-size=1024 npm start
 ### Slow Queries
 ```sql
 -- Enable query logging
-ALTER DATABASE alea SET log_min_duration_statement = 1000;
+ALTER DATABASE onnaro SET log_min_duration_statement = 1000;
 
 -- View logs
 SELECT query, mean_exec_time FROM pg_stat_statements ORDER BY mean_exec_time DESC;

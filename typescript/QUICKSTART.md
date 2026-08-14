@@ -1,4 +1,4 @@
-# 🚀 Quick Start Guide - Alea v2
+# 🚀 Quick Start Guide - Onnaro v2
 
 **Get the app running in 5 minutes!**
 
@@ -206,7 +206,7 @@ typescript/
 ## 🔐 Default Environment
 
 ```
-DATABASE: alea
+DATABASE: onnaro
 USER: postgres
 PASSWORD: postgres
 ```

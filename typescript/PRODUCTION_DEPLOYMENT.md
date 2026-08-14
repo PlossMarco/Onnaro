@@ -1,6 +1,6 @@
-# 🚀 Production Deployment Guide - Alea
+# 🚀 Production Deployment Guide - Onnaro
 
-Complete guide for deploying Alea to production.
+Complete guide for deploying Onnaro to production.
 
 ## Quick Start
 
@@ -12,8 +12,8 @@ sudo curl -L "https://github.com/docker/compose/releases/latest/download/docker-
 sudo chmod +x /usr/local/bin/docker-compose
 
 # 2. Clone & setup
-cd /opt && git clone https://github.com/yourname/alea.git
-cd alea/typescript
+cd /opt && git clone https://github.com/yourname/onnaro.git
+cd onnaro/typescript
 cp docker-compose.production.yml docker-compose.yml
 cp .env.production.example .env.production
 # EDIT .env.production with real values!
@@ -24,7 +24,7 @@ docker-compose up -d
 docker-compose exec backend npm run typeorm migration:run
 
 # 4. Verify
-curl https://api.appglueckspot.de/health
+curl https://api.onnaro.de/health
 ```
 
 ## Prerequisites
@@ -59,14 +59,14 @@ curl https://api.appglueckspot.de/health
 psql -h localhost -U postgres
 
 # Create production user
-CREATE USER alea_prod WITH PASSWORD 'STRONG_PASSWORD';
-CREATE DATABASE alea_prod OWNER alea_prod;
+CREATE USER onnaro_prod WITH PASSWORD 'STRONG_PASSWORD';
+CREATE DATABASE onnaro_prod OWNER onnaro_prod;
 
 # Grant permissions
-GRANT CONNECT ON DATABASE alea_prod TO alea_prod;
-GRANT USAGE ON SCHEMA public TO alea_prod;
-GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO alea_prod;
-GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO alea_prod;
+GRANT CONNECT ON DATABASE onnaro_prod TO onnaro_prod;
+GRANT USAGE ON SCHEMA public TO onnaro_prod;
+GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO onnaro_prod;
+GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO onnaro_prod;
 ```
 
 ## Deployment
@@ -80,7 +80,7 @@ docker-compose up -d
 docker-compose exec backend npm run typeorm migration:run
 
 # Verify health
-curl https://api.appglueckspot.de/health
+curl https://api.onnaro.de/health
 
 # View logs
 docker-compose logs -f backend
@@ -90,7 +90,7 @@ docker-compose logs -f backend
 
 ### Health Checks
 ```bash
-curl https://api.appglueckspot.de/health
+curl https://api.onnaro.de/health
 # { "status": "ok", "database": "connected", "redis": "connected" }
 ```
 
@@ -105,7 +105,7 @@ curl https://api.appglueckspot.de/health
 
 ```bash
 # Daily automated backup
-0 2 * * * pg_dump -U postgres alea_prod | gzip > /backups/db_$(date +\%Y\%m\%d).sql.gz
+0 2 * * * pg_dump -U postgres onnaro_prod | gzip > /backups/db_$(date +\%Y\%m\%d).sql.gz
 
 # Keep last 30 days
 find /backups -name "db_*.sql.gz" -mtime +30 -delete
@@ -116,7 +116,7 @@ find /backups -name "db_*.sql.gz" -mtime +30 -delete
 ```bash
 # If something goes wrong
 docker-compose down
-docker tag alea-api:previous alea-api:latest
+docker tag onnaro-api:previous onnaro-api:latest
 docker-compose up -d
 ```
 

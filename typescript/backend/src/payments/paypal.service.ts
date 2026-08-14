@@ -93,8 +93,8 @@ export class PayPalService {
       const token = await this.getAccessToken();
 
       const payoutRequest: PayPalPayoutRequest = {
-        email_subject: 'Alea Withdrawal',
-        email_message: `You have received €${amount.toFixed(2)} from Alea lottery winnings.`,
+        email_subject: 'Onnaro Withdrawal',
+        email_message: `You have received €${amount.toFixed(2)} from Onnaro lottery winnings.`,
         recipient_type: 'EMAIL',
         recipients: [
           {

@@ -1,4 +1,4 @@
-# Production stack for Alea — one server, five containers.
+# Production stack for Onnaro — one server, five containers.
 #
 #   docker compose -f docker-compose.prod.yml up -d --build
 #
@@ -11,7 +11,9 @@
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: alea-db
+    container_name: onnaro-db
+    networks:
+      - onnaro-network
     environment:
       POSTGRES_DB: ${DB_NAME:?set DB_NAME}
       POSTGRES_USER: ${DB_USER:?set DB_USER}
@@ -33,7 +35,9 @@ services:
 
   redis:
     image: redis:7-alpine
-    container_name: alea-cache
+    container_name: onnaro-cache
+    networks:
+      - onnaro-network
     command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:?set REDIS_PASSWORD}
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD}
@@ -51,7 +55,9 @@ services:
     build:
       context: .
       dockerfile: backend/Dockerfile
-    container_name: alea-api
+    container_name: onnaro-api
+    networks:
+      - onnaro-network
     depends_on:
       postgres:
         condition: service_healthy
@@ -112,7 +118,9 @@ services:
         # runtime variable, as the previous file did, has no effect at all.
         VITE_API_URL: https://api.${DOMAIN}/api
         VITE_RECAPTCHA_SITE_KEY: ${RECAPTCHA_SITE_KEY:-}
-    container_name: alea-web
+    container_name: onnaro-web
+    networks:
+      - onnaro-network
     depends_on:
       - backend
     healthcheck:
@@ -125,7 +133,9 @@ services:
 
   caddy:
     image: caddy:2-alpine
-    container_name: alea-proxy
+    container_name: onnaro-proxy
+    networks:
+      - onnaro-network
     depends_on:
       - backend
       - frontend
@@ -151,6 +161,8 @@ volumes:
   caddy_config:
   caddy_logs:
 
+# Schlüssel und Name müssen übereinstimmen und jeder Dienst hängt sich
+# ausdrücklich an — siehe die Begründung in docker-compose.yml.
 networks:
-  default:
-    name: alea-network
+  onnaro-network:
+    name: onnaro-network

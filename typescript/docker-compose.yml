@@ -3,9 +3,11 @@ version: '3.8'
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: alea-db
+    container_name: onnaro-db
+    networks:
+      - onnaro-network
     environment:
-      POSTGRES_DB: alea
+      POSTGRES_DB: onnaro
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:
@@ -22,7 +24,9 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: alea-api
+    container_name: onnaro-api
+    networks:
+      - onnaro-network
     depends_on:
       postgres:
         condition: service_healthy
@@ -31,7 +35,7 @@ services:
       DB_PORT: 5432
       DB_USER: postgres
       DB_PASSWORD: postgres
-      DB_NAME: alea
+      DB_NAME: onnaro
       NODE_ENV: development
     ports:
       - "3000:3000"
@@ -43,7 +47,9 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    container_name: alea-web
+    container_name: onnaro-web
+    networks:
+      - onnaro-network
     depends_on:
       - backend
     environment:
@@ -56,6 +62,11 @@ services:
 volumes:
   postgres_data:
 
+# Das Netz wird unter seinem eigenen Schlüssel geführt, nicht als `default` mit
+# `name:`. Compose beschriftet ein Netz mit dem Schlüssel, prüft die Beschriftung
+# aber gegen den aufgelösten Namen — bei `default` + `name:` widerspricht sich
+# das und der Start bricht ab. Deshalb müssen Schlüssel und Name gleich lauten,
+# und jeder Dienst hängt sich ausdrücklich daran.
 networks:
-  default:
-    name: alea-network
+  onnaro-network:
+    name: onnaro-network

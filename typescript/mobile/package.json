@@ -1,7 +1,7 @@
 {
-  "name": "alea-mobile",
+  "name": "onnaro-mobile",
   "version": "2.0.0",
-  "description": "Alea - Native Mobile App",
+  "description": "Onnaro - Native Mobile App",
   "main": "expo-router/entry",
   "scripts": {
     "start": "expo start",

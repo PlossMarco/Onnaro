@@ -1,4 +1,4 @@
-# 🎯 Alea v2 - Complete Implementation Guide
+# 🎯 Onnaro v2 - Complete Implementation Guide
 
 **Die fertige, produktionsreife Lottery App mit Web + Mobile!**
 
@@ -220,7 +220,7 @@ SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
 SMTP_USER=your-email@gmail.com
 SMTP_PASS=your-app-password  # Not regular password!
-SMTP_FROM=noreply@appglueckspot.com
+SMTP_FROM=noreply@onnaro.de
 ```
 
 Dann werden Emails automatisch versendet!
@@ -279,7 +279,7 @@ GET /api/analytics/retention
 cd typescript
 
 # 1. Create Heroku app
-heroku create alea
+heroku create onnaro
 
 # 2. Add database
 heroku addons:create heroku-postgresql:standard-0
@@ -307,10 +307,10 @@ heroku run npm run migration:run
 
 ```bash
 # 1. Initialize
-eb init -p "Node.js 18" alea
+eb init -p "Node.js 18" onnaro
 
 # 2. Create environment
-eb create alea-prod
+eb create onnaro-prod
 
 # 3. Configure RDS
 # In AWS Console:

@@ -1,4 +1,4 @@
-# 🚀 Alea TypeScript - Local Setup Guide
+# 🚀 Onnaro TypeScript - Local Setup Guide
 
 ## Prerequisites
 
@@ -18,12 +18,12 @@
 psql -U postgres
 
 # Create database
-CREATE DATABASE alea;
+CREATE DATABASE onnaro;
 
 # Create user (optional, for better security)
-CREATE USER alea WITH PASSWORD 'your_password_here';
-ALTER ROLE alea WITH CREATEDB;
-GRANT ALL PRIVILEGES ON DATABASE alea TO alea;
+CREATE USER onnaro WITH PASSWORD 'your_password_here';
+ALTER ROLE onnaro WITH CREATEDB;
+GRANT ALL PRIVILEGES ON DATABASE onnaro TO onnaro;
 
 # Exit
 \q
@@ -51,7 +51,7 @@ DB_HOST=localhost
 DB_PORT=5432
 DB_USER=postgres
 DB_PASSWORD=your_password
-DB_NAME=alea
+DB_NAME=onnaro
 JWT_SECRET=your_random_secret_key
 PAYPAL_SANDBOX=true
 BACKEND_URL=http://localhost:3000
@@ -175,7 +175,7 @@ curl -X POST http://localhost:3000/api/auth/login \
 ### "Cannot connect to database"
 - Check PostgreSQL is running: `psql -U postgres`
 - Verify DB_HOST, DB_PORT, DB_USER, DB_PASSWORD in `.env`
-- Try: `psql -U postgres -h localhost -d alea`
+- Try: `psql -U postgres -h localhost -d onnaro`
 
 ### "Port 3000 already in use"
 ```bash

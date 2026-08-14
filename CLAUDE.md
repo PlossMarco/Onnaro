@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Alea is an ad-funded lottery platform: a NestJS backend, a React web frontend, and a React Native mobile app, all against PostgreSQL. Users earn tickets by watching rewarded video ads and by logging in, stake those tickets on four pots (daily, weekly, monthly, yearly), and a scheduler draws a winner whenever a pot's payout time passes.
+Onnaro is an ad-funded lottery platform: a NestJS backend, a React web frontend, and a React Native mobile app, all against PostgreSQL. Users earn tickets by watching rewarded video ads and by logging in, stake those tickets on four pots (daily, weekly, monthly, yearly), and a scheduler draws a winner whenever a pot's payout time passes.
 
 Tickets are never sold. Rewarded video (AdMob) is the only revenue, which means prize money can never exceed ad revenue — that constraint is the centre of gravity for every change to the ticket economy.
 
@@ -25,7 +25,7 @@ typescript/
 **Start database, backend and frontend:**
 ```
 cd typescript
-docker compose up -d postgres     # PostgreSQL on 5432, container alea-db
+docker compose up -d postgres     # PostgreSQL on 5432, container onnaro-db
 npm run dev                       # backend + frontend together
 ```
 
@@ -56,7 +56,7 @@ Feature modules, each with controller + service: `auth`, `users`, `pots`, `parti
 - **`config/economy.ts`** — the economic constants and the arithmetic binding them. `TICKET_VALUE_EUR` (€0.0015), `VIDEO_CYCLE_LENGTH` (4) and `AD_CPM_EUR` (conservative 6) are not free parameters: raising the cycle length or the ticket value breaks the property that a repeating cycle finances itself. `ticket.rules.spec.ts` guards this. Read the file header before touching any of it.
 - **`rules/ticket.rules.ts`** — video rewards follow a permanently repeating cycle 1 → 2 → 4 → 8, with no daily cap. `videoStreakCount` counts videos watched today and resets at midnight, so every user starts the day on the cheapest step.
 - **`draws/draw.scheduler.ts`** — cron on every minute, settles pots whose payout time has passed. A pot without participants is rolled over rather than drawn, otherwise its past payout date would retrigger on every tick. This is also how a draw is tested without waiting: move a pot's `payout` into the past and wait one minute.
-- **Database** — PostgreSQL by default, database `alea`. `DB_TYPE=sqlite` switches to a serverless local file; entity column types are picked from `DB_TYPE` at import time, which is why `main.ts` loads dotenv before any module import. `synchronize` is on outside production, so entity changes reach the schema without a migration.
+- **Database** — PostgreSQL by default, database `onnaro`. `DB_TYPE=sqlite` switches to a serverless local file; entity column types are picked from `DB_TYPE` at import time, which is why `main.ts` loads dotenv before any module import. `synchronize` is on outside production, so entity changes reach the schema without a migration.
 - **Auth** — JWT, 24 h expiry, `jwt.guard.ts`. Passwords are bcrypt-hashed. `ClassSerializerInterceptor` strips `@Exclude()` fields (password, reset codes) from every response; new secrets on entities need that decorator or they leak through the API.
 - **`auth/admin.guard.ts`** — guards `AdminController` and `AuditController`. It reads `isAdmin` from the database on every request rather than from the token, so revoking the right takes effect immediately instead of when the 24-hour token expires; deactivated accounts are refused even when flagged. Nothing in the API sets the flag — that is deliberate, it is granted by SQL only. Any new admin route belongs behind this guard, never behind `JwtGuard`.
 
@@ -70,8 +70,8 @@ Feature modules, each with controller + service: `auth`, `users`, `pots`, `parti
 
 - Commit messages are German, in the imperative, describing the effect rather than the file list.
 - Comments explain why a decision was made, not what the line does. The economy and rules files are the model for this.
-- User-facing text in the mobile app is English; the brand is written `Alea` in prose and `ALEA` as the logo.
-- The product was renamed from AppGlückspot in July 2026. Android package `com.alea.android`, iOS bundle `com.alea.ios`, URL scheme `alea://`. The package name is permanent once the app is published and must match what is registered at AdMob.
+- User-facing text in the mobile app is English; the brand is written `Onnaro` in prose and `ONNARO` as the logo.
+- The product was renamed from AppGlückspot to Alea in July 2026, and from Alea to Onnaro in August 2026. Alea had to go: the word is Latin for dice and therefore densely occupied — an EU word mark `ALEA` (015234404, held in Malta) covers game software and online gambling in classes 9 and 41, and a German `ALEA` (397211228) covers software. Do not reintroduce the old name anywhere, not even in examples. Android package `com.onnaro.android`, iOS bundle `com.onnaro.ios`, URL scheme `onnaro://`. The package name is permanent once the app is published and must match what is registered at AdMob.
 
 ## Testing
 
@@ -81,6 +81,6 @@ There is no automated coverage of the draw scheduler, the payment flows, or the 
 
 ## Open Points
 
-- No domain is registered. `appglueckspot.de` still appears in `.env.production.example` and the deploy workflow as a placeholder.
-- No withdrawal minimum or maximum is enforced, while fees are percentage-based.
+- The domain is `onnaro.de`; deployment templates, the Caddyfile and the sender addresses now name it. It is not registered yet — nothing is deployed and the DNS records are unset.
+- A withdrawal minimum of €5 and a rolling 24-hour maximum of €100 per user are enforced, both in `config/economy.ts`.
 - Payout providers run against test credentials; no real money moves yet.

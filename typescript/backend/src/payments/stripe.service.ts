@@ -33,7 +33,7 @@ export class StripeService {
         amount: Math.round(amountInCents * 100), // Convert to cents
         currency: 'eur',
         destination: bankAccountToken, // Connected account ID
-        description: 'Alea withdrawal',
+        description: 'Onnaro withdrawal',
       });
 
       this.logger.log(`Stripe transfer created: ${transfer.id}`);

@@ -1,14 +1,14 @@
-# Reverse proxy and TLS for Alea.
+# Reverse proxy and TLS for Onnaro.
 #
 # Caddy obtains and renews Let's Encrypt certificates on its own — there is
 # nothing to install, renew or cron. That matters here because Android blocks
 # cleartext HTTP, so the mobile app cannot talk to the API without valid TLS.
 #
 # DOMAIN and ACME_EMAIL come from the environment (see .env.production.example).
-# With DOMAIN=playalea.de this serves:
+# With DOMAIN=onnaro.de this serves:
 #
-#   https://playalea.de         the web frontend, including the admin pages
-#   https://api.playalea.de     the REST API the mobile app talks to
+#   https://onnaro.de         the web frontend, including the admin pages
+#   https://api.onnaro.de     the REST API the mobile app talks to
 #
 # Certificates are issued on first start, which requires ports 80 and 443 to be
 # reachable from the internet and the DNS A record to already point here.

@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Alea",
-    "slug": "alea",
+    "name": "Onnaro",
+    "slug": "onnaro",
     "version": "2.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
@@ -11,13 +11,13 @@
     "ios": {
       "supportsTabletMode": true,
       "supportsIteration": true,
-      "bundleIdentifier": "com.alea.ios",
+      "bundleIdentifier": "com.onnaro.ios",
       "entitlements": {
         "aps-environment": "production"
       }
     },
     "android": {
-      "package": "com.alea.android",
+      "package": "com.onnaro.android",
       "permissions": [
         "INTERNET",
         "RECEIVE_BOOT_COMPLETED"
@@ -37,6 +37,6 @@
         "projectId": "your-project-id-here"
       }
     },
-    "scheme": "alea"
+    "scheme": "onnaro"
   }
 }

@@ -1,7 +1,7 @@
 {
-  "name": "alea-backend",
+  "name": "onnaro-backend",
   "version": "2.0.0",
-  "description": "Alea REST API",
+  "description": "Onnaro REST API",
   "main": "dist/main.js",
   "scripts": {
     "start": "node dist/main.js",

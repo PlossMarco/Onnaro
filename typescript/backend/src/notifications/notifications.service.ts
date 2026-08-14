@@ -24,7 +24,7 @@ export class NotificationsService {
 
   async sendWelcomeEmail(email: string, name: string): Promise<void> {
     const html = `
-      <h1>Welcome to Alea, ${name}!</h1>
+      <h1>Welcome to Onnaro, ${name}!</h1>
       <p>Your account has been successfully created.</p>
       <p>You can now login and start participating in our lotteries!</p>
       <a href="${process.env.FRONTEND_URL}/login">Login Now</a>
@@ -32,7 +32,7 @@ export class NotificationsService {
 
     await this.sendEmail({
       to: email,
-      subject: '🎰 Welcome to Alea!',
+      subject: '🎰 Welcome to Onnaro!',
       html,
     });
   }
@@ -48,7 +48,7 @@ export class NotificationsService {
 
     await this.sendEmail({
       to: email,
-      subject: '🔐 Password Reset - Alea',
+      subject: '🔐 Password Reset - Onnaro',
       html,
     });
   }

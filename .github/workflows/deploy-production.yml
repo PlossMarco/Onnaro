@@ -16,7 +16,7 @@ jobs:
         image: postgres:16-alpine
         env:
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: alea_test
+          POSTGRES_DB: onnaro_test
         options: >-
           --health-cmd pg_isready
           --health-interval 10s
@@ -51,7 +51,7 @@ jobs:
           DB_PORT: 5432
           DB_USER: postgres
           DB_PASSWORD: postgres
-          DB_NAME: alea_test
+          DB_NAME: onnaro_test
 
   build:
     needs: test
@@ -75,7 +75,7 @@ jobs:
         with:
           context: ./typescript/backend
           push: true
-          tags: ${{ secrets.DOCKER_HUB_USERNAME }}/alea-backend:latest
+          tags: ${{ secrets.DOCKER_HUB_USERNAME }}/onnaro-backend:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -84,7 +84,7 @@ jobs:
         with:
           context: ./typescript/frontend
           push: true
-          tags: ${{ secrets.DOCKER_HUB_USERNAME }}/alea-frontend:latest
+          tags: ${{ secrets.DOCKER_HUB_USERNAME }}/onnaro-frontend:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -108,7 +108,7 @@ jobs:
           ssh-keyscan -H $SSH_HOST >> ~/.ssh/known_hosts
 
           ssh -i ~/.ssh/id_rsa $SSH_USER@$SSH_HOST << 'EOF'
-            cd /opt/alea/typescript
+            cd /opt/onnaro/typescript
             git pull origin main
             docker-compose pull
             docker-compose up -d
@@ -119,7 +119,7 @@ jobs:
       - name: Health Check
         run: |
           for i in {1..30}; do
-            if curl -f https://api.appglueckspot.de/health; then
+            if curl -f https://api.onnaro.de/health; then
               echo "Health check passed!"
               exit 0
             fi
@@ -139,7 +139,7 @@ jobs:
               text: '✅ Production deployment successful',
               attachments: [{
                 color: 'good',
-                text: `Deployed to https://appglueckspot.de\n${{ github.event.head_commit.message }}`
+                text: `Deployed to https://onnaro.de\n${{ github.event.head_commit.message }}`
               }]
             }
           webhook_url: ${{ secrets.SLACK_WEBHOOK }}

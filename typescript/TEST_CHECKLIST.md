@@ -1,4 +1,4 @@
-# ✅ Alea TypeScript - Test Checklist
+# ✅ Onnaro TypeScript - Test Checklist
 
 ## Pre-Launch Verification
 
@@ -11,7 +11,7 @@
 
 ### 2️⃣ Database
 - [ ] PostgreSQL running (`psql -U postgres`)
-- [ ] Database `alea` exists
+- [ ] Database `onnaro` exists
 - [ ] Run migrations: `npm run migration:run`
 - [ ] Tables created (check with `\dt` in psql)
 

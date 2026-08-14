@@ -1,4 +1,4 @@
-# Alea v2 - TypeScript/Full-Stack
+# Onnaro v2 - TypeScript/Full-Stack
 
 Modern, cloud-ready lottery gaming platform built with **NestJS** + **React** + **PostgreSQL**.
 
@@ -246,7 +246,7 @@ DB_HOST=your-db-host
 DB_PORT=5432
 DB_USER=postgres
 DB_PASSWORD=your-password
-DB_NAME=alea
+DB_NAME=onnaro
 JWT_SECRET=your-production-secret
 NODE_ENV=production
 ```

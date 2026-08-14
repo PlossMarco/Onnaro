@@ -363,7 +363,7 @@ MigrationBackup/
 FodyWeavers.xsd
 
 # ---------------------------------------------------------------
-# Node / TypeScript / React Native — Alea (ab 2026-07)
+# Node / TypeScript / React Native — Onnaro (ab 2026-07)
 # ---------------------------------------------------------------
 
 # Build-Ausgaben (werden im Dockerfile aus src/ neu gebaut)

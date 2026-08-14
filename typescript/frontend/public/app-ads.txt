@@ -1,0 +1,11 @@
+# app-ads.txt — weist Google nach, dass die Anzeigen in der Onnaro-App echt aus
+# unserem AdMob-Konto stammen. Ohne diese Datei stuft ein Teil der Käufer das
+# Inventar als nicht autorisiert ein und bietet gar nicht erst mit, was direkt
+# auf den CPM durchschlägt — und der CPM ist die einzige Einnahmequelle.
+#
+# Vite kopiert public/ unverändert nach dist/, damit liegt die Datei unter
+# https://onnaro.de/app-ads.txt. Genau diese Domain muss im Play-Store-Eintrag
+# als Entwickler-Website stehen, sonst sucht Google woanders und findet nichts.
+#
+# Die Nummer ist unsere Publisher-ID (der Teil vor der Tilde in der App-ID).
+google.com, pub-8993272919329189, DIRECT, f08c47fec0942fa0
