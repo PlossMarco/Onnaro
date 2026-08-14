@@ -1,9 +1,26 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import axios from 'axios';
 import { client } from './client';
 
-vi.mock('axios');
-const mockedAxios = axios as any;
+// ApiClient calls axios.create() and then talks only to that instance, so
+// mocking the axios default export alone leaves this.client undefined and the
+// constructor dies on interceptors. The instance is what has to be mocked, and
+// it has to carry the interceptor hooks the constructor registers.
+// vi.hoisted is required because vi.mock is lifted above ordinary consts.
+const mockedAxios = vi.hoisted(() => ({
+  get: vi.fn(),
+  post: vi.fn(),
+  put: vi.fn(),
+  patch: vi.fn(),
+  delete: vi.fn(),
+  interceptors: {
+    request: { use: vi.fn() },
+    response: { use: vi.fn() },
+  },
+}));
+
+vi.mock('axios', () => ({
+  default: { create: () => mockedAxios },
+}));
 
 describe('API Client', () => {
   beforeEach(() => {

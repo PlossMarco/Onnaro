@@ -75,12 +75,14 @@ Feature modules, each with controller + service: `auth`, `users`, `pots`, `parti
 
 ## Testing
 
-`npm test` in `typescript/backend` runs jest: 12 tests across `ticket.rules.spec.ts` and `auth.service.spec.ts` pass. Two suites cannot run as checked in — `auth.integration.spec.ts` is missing `supertest`, and the frontend vitest run is missing `jsdom`. Both are missing dev dependencies, not failures; install them before relying on those suites.
+`npm test` in `typescript/backend` runs jest: 27 tests across `ticket.rules.spec.ts`, `auth.service.spec.ts` and `payment.service.spec.ts` pass. `npm test` in `typescript/frontend` runs vitest: 8 tests pass.
 
-There is no automated coverage of the draw scheduler, the payment flows, or the mobile app. Changes there need manual verification against a running backend.
+`auth.integration.spec.ts` boots the whole `AppModule` and therefore needs a running PostgreSQL — without one it hangs rather than failing. It is excluded from the default jest run so `npm test` stays fast and works offline; start the database and use `npm run test:integration` when you want it.
+
+The withdrawal path is covered: the minimum, the rolling 24-hour ceiling, and the trust delay before a payout destination is paid automatically. There is still no automated coverage of the draw scheduler or the mobile app — changes there need manual verification against a running backend.
 
 ## Open Points
 
 - The domain is `onnaro.de`; deployment templates, the Caddyfile and the sender addresses now name it. It is not registered yet — nothing is deployed and the DNS records are unset.
-- A withdrawal minimum of €5 and a rolling 24-hour maximum of €100 per user are enforced, both in `config/economy.ts`.
+- A withdrawal minimum of €5 and a rolling 24-hour maximum of €100 per user are enforced, both in `config/economy.ts`. A payout destination is also only paid out automatically once it has been on the account for `PAYOUT_METHOD_TRUST_DELAY_HOURS` — adding one proves nothing about who owns it, so anything newer waits for an admin. Note what this does *not* fix: `paypal.service.ts` still "verifies" an address with a regular expression, and `payment.controller.ts` sends every request down the auto-approving path.
 - Payout providers run against test credentials; no real money moves yet.

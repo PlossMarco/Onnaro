@@ -9,7 +9,11 @@ import { Transaction, TransactionType } from '../entities/transaction.entity';
 import { StripeService } from './stripe.service';
 import { PayPalService } from './paypal.service';
 import { AuditService } from '../audit/audit.service';
-import { MIN_WITHDRAWAL_EUR, MAX_WITHDRAWAL_PER_DAY_EUR } from '../config/economy';
+import {
+  MIN_WITHDRAWAL_EUR,
+  MAX_WITHDRAWAL_PER_DAY_EUR,
+  PAYOUT_METHOD_TRUST_DELAY_HOURS,
+} from '../config/economy';
 
 @Injectable()
 export class PaymentService {
@@ -211,8 +215,10 @@ export class PaymentService {
       where: { id: paymentMethodId },
     });
 
-    if (paymentMethod?.verifiedAt && paymentMethod.status === PaymentMethodStatus.ACTIVE) {
-      // Auto-approve verified payment methods
+    // Only a destination that has been on the account for a while is paid out
+    // without a human. Anything newer keeps the withdrawal PENDING, where it
+    // waits for an admin rather than for a timer. See economy.ts.
+    if (paymentMethod && this.isTrustedForAutoPayout(paymentMethod)) {
       withdrawal.status = WithdrawalStatus.APPROVED;
       withdrawal.approvedAt = new Date();
       await this.withdrawalsRepository.save(withdrawal);
@@ -222,6 +228,27 @@ export class PaymentService {
     }
 
     return withdrawal;
+  }
+
+  /**
+   * Whether money may be sent to this destination without an admin looking.
+   *
+   * verifiedAt records when the destination was added, not that anyone proved
+   * ownership of it, so age is the only signal available here.
+   */
+  private isTrustedForAutoPayout(method: PaymentMethod): boolean {
+    if (method.status !== PaymentMethodStatus.ACTIVE || !method.verifiedAt) {
+      return false;
+    }
+
+    // Depending on the driver this comes back as a Date or as a string, so it
+    // is re-wrapped rather than trusted to be one or the other.
+    const addedAt = new Date(method.verifiedAt).getTime();
+    if (Number.isNaN(addedAt)) {
+      return false;
+    }
+
+    return Date.now() - addedAt >= PAYOUT_METHOD_TRUST_DELAY_HOURS * 60 * 60 * 1000;
   }
 
   async approveWithdrawal(withdrawalId: number, adminId?: number): Promise<Withdrawal> {

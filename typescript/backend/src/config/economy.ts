@@ -86,6 +86,31 @@ export const MAX_WITHDRAWAL_PER_DAY_EUR = parseFloat(
   process.env.MAX_WITHDRAWAL_PER_DAY_EUR || '100',
 );
 
+/**
+ * How long a payout destination must have existed before money is sent to it
+ * automatically, in hours.
+ *
+ * Registering a destination proves nothing about who owns it. PayPal is
+ * checked with a regular expression on the e-mail address, Stripe with a token
+ * lookup; neither ties the destination to the account holder. Yet a method is
+ * stored as verified and active the moment it is added, and a verified method
+ * is approved and paid out without a human ever seeing it. Whoever gets into
+ * an account can therefore redirect the payout to themselves and cash out in
+ * the same session.
+ *
+ * The delay closes that. It is measured from when the destination was added,
+ * so it costs a genuine user nothing: whoever set up PayPal when they joined
+ * is never affected. Only a destination added moments ago falls back to the
+ * manual approval path, where the withdrawal waits as PENDING until a person
+ * decides. That is a stop, not a slower road — nothing is sent on a timer.
+ *
+ * This is the lock. MAX_WITHDRAWAL_PER_DAY_EUR is the net underneath it, for
+ * the case where the destination is old but the account was taken over today.
+ */
+export const PAYOUT_METHOD_TRUST_DELAY_HOURS = parseFloat(
+  process.env.PAYOUT_METHOD_TRUST_DELAY_HOURS || '24',
+);
+
 /** Convert a ticket amount to the prize money it represents. */
 export function ticketsToEur(tickets: number): number {
   return tickets * TICKET_VALUE_EUR;
