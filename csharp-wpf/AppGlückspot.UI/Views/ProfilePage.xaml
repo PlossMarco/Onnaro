@@ -1,0 +1,94 @@
+﻿<UserControl x:Class="AppGlueckspot.UI.Views.ProfilePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="Transparent">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="16" HorizontalAlignment="Center" MaxWidth="350">
+
+        <TextBlock Text="👤 Profil" FontSize="28" FontWeight="Bold"
+                   Foreground="{StaticResource AccentGold}"
+                   HorizontalAlignment="Center" Margin="0,20,0,30"/>
+
+        <!-- Username -->
+        <Border Background="{StaticResource BgCard}" CornerRadius="12" Padding="16" Margin="0,0,0,16">
+            <StackPanel>
+                <TextBlock Text="Benutzername" Foreground="{StaticResource TextSecondary}" FontSize="12"/>
+                <TextBlock x:Name="TxtUsername" Text="" FontSize="20" FontWeight="Bold"
+                           Foreground="{StaticResource TextPrimary}"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Passwort ändern -->
+        <Border Background="{StaticResource BgCard}" CornerRadius="12" Padding="16" Margin="0,0,0,16">
+            <StackPanel>
+                <!-- Altes Passwort zur Bestätigung -->
+                <TextBlock Text="Altes Passwort" Foreground="{StaticResource TextSecondary}" FontSize="12" Margin="0,0,0,4"/>
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <PasswordBox x:Name="TxtConfirmOldPassword" Grid.Column="0" FontSize="14" Padding="8"
+                             Background="Transparent" Foreground="{StaticResource TextPrimary}" CaretBrush="{StaticResource TextPrimary}"
+                             BorderBrush="{StaticResource TextSecondary}" BorderThickness="0,0,0,2" KeyDown="Password_KeyDown"/>
+                <TextBox x:Name="ReadableConfirmOld" Grid.Column="0" Visibility="Collapsed" FontSize="14" Padding="8"
+                         Background="Transparent" Foreground="{StaticResource TextPrimary}" CaretBrush="{StaticResource TextPrimary}"
+                         BorderBrush="{StaticResource TextSecondary}" BorderThickness="0,0,0,2"/>
+                    
+                </Grid>
+                    <Button Content="👁 Altes Passwort anzeigen" Click="ToggleOldPassword_Click" Margin="0,0,0,8"
+                            Padding="8" FontSize="12" Cursor="Hand" BorderThickness="0"
+                            Background="Transparent" Foreground="{StaticResource TextSecondary}"/>
+
+                <!-- Neues Passwort -->
+                <TextBlock Text="Neues Passwort" Foreground="{StaticResource TextSecondary}" FontSize="12" Margin="0,0,0,4"/>
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <PasswordBox x:Name="TxtNewPassword" Grid.Column="0" FontSize="14" Padding="8"
+                                 Background="Transparent" Foreground="{StaticResource TextPrimary}" CaretBrush="{StaticResource TextPrimary}"
+                                 BorderBrush="{StaticResource TextSecondary}" BorderThickness="0,0,0,2" KeyDown="Password_KeyDown"/>
+                    <TextBox x:Name="ReadablePassword" Grid.Column="0" Visibility="Collapsed" FontSize="14" Padding="8"
+                             Background="Transparent" Foreground="{StaticResource TextPrimary}" CaretBrush="{StaticResource TextPrimary}"
+                             BorderBrush="{StaticResource TextSecondary}" BorderThickness="0,0,0,2"/>
+                </Grid>
+
+                <!-- Passwort bestätigen -->
+                <TextBlock Text="Passwort bestätigen" Foreground="{StaticResource TextSecondary}" FontSize="12" Margin="0,0,0,4"/>
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <PasswordBox x:Name="TxtConfirmPassword" Grid.Column="0" FontSize="14" Padding="8"
+                                 Background="Transparent" Foreground="{StaticResource TextPrimary}" CaretBrush="{StaticResource TextPrimary}"
+                                 BorderBrush="{StaticResource TextSecondary}" BorderThickness="0,0,0,2" KeyDown="Password_KeyDown"/>
+                    <TextBox x:Name="ReadableConfirm" Grid.Column="0" Visibility="Collapsed" FontSize="14" Padding="8"
+                             Background="Transparent" Foreground="{StaticResource TextPrimary}" CaretBrush="{StaticResource TextPrimary}"
+                             BorderBrush="{StaticResource TextSecondary}" BorderThickness="0,0,0,2"/>
+                </Grid>
+
+                <Button Content="👁 Neue Passwörter anzeigen" Click="TogglePassword_Click" Margin="0,0,0,8"
+                        Padding="8" FontSize="12" Cursor="Hand" BorderThickness="0"
+                        Background="Transparent" Foreground="{StaticResource TextSecondary}"/>
+
+                <Button Content="Passwort ändern" Click="ChangePassword_Click" Margin="0,4,0,0"
+                        Padding="10" FontSize="13" Cursor="Hand" BorderThickness="0"
+                        Background="{StaticResource BgNav}" Foreground="{StaticResource TextPrimary}"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Status -->
+        <TextBlock x:Name="TxtStatus" Text="" FontSize="13"
+                   HorizontalAlignment="Center" Margin="0,0,0,20"/>
+
+        <!-- Logout -->
+        <Button Content="Logout" Click="Logout_Click" Padding="14" FontSize="16"
+                Background="Tomato" Foreground="White" FontWeight="Bold"
+                Cursor="Hand" BorderThickness="0"/>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

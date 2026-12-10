@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="AppGlücks.Data/AppGlueckspot.Data.csproj" />
+  <Project Path="AppGlückspot.Core/AppGlückspot.Core.csproj" />
+  <Project Path="AppGlückspot.UI/AppGlueckspot.UI.csproj" />
+</Solution>

@@ -8,6 +8,17 @@ Stack: NestJS + TypeORM + PostgreSQL, React with Vite on the web, React Native v
 
 ---
 
+## Two Versions
+
+| Folder | Version | Stack |
+| --- | --- | --- |
+| [`typescript/`](typescript) | current app (web + mobile) | NestJS, TypeORM, PostgreSQL, React (Vite), React Native (Expo) |
+| [`csharp-wpf/`](csharp-wpf) | first version, desktop school project | C# / .NET, WPF, three-tier (Core / Data / UI), EF Core + SQLite, BCrypt |
+
+The project started as a WPF desktop app and was then rebuilt as a full-stack TypeScript app for web and mobile.
+
+---
+
 ## Quick Start
 
 ```bash

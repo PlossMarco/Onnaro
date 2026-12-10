@@ -1,0 +1,26 @@
+﻿<Window x:Class="AppGlueckspot.UI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="AppGlückspot" Height="700" Width="420"
+        Background="{StaticResource BgDark}"
+        WindowStartupLocation="CenterScreen">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="56"/>
+        </Grid.RowDefinitions>
+
+        <!-- Hauptbereich: hier wird der aktive Screen angezeigt -->
+        <ContentControl x:Name="MainContent" Grid.Row="0"/>
+
+        <!-- Navigationsleiste unten -->
+        <Border x:Name="NavBar" Grid.Row="1" Background="{StaticResource BgNav}" Visibility="Collapsed">
+            <UniformGrid Columns="4">
+                <Button Content="🏠 Home" Style="{StaticResource NavButton}" Click="NavHome_Click"/>
+                <Button Content="🎟 Tickets" Style="{StaticResource NavButton}" Click="NavTickets_Click"/>
+                <Button Content="🏆 Winners" Style="{StaticResource NavButton}" Click="NavWinners_Click"/>
+                <Button Content="👤 Profile" Style="{StaticResource NavButton}" Click="NavProfile_Click"/>
+            </UniformGrid>
+        </Border>
+    </Grid>
+</Window>
