@@ -44,6 +44,15 @@ export class PaymentController {
     );
   }
 
+  @Post('payment-methods/:id/confirm')
+  async confirmPaymentMethod(
+    @Req() req: any,
+    @Param('id') id: string,
+    @Body() body: { code: string },
+  ): Promise<PaymentMethod> {
+    return this.paymentService.confirmPaymentMethod(req.user.id, Number(id), body.code);
+  }
+
   // === Withdrawals ===
 
   @Post('withdrawals')
@@ -51,7 +60,8 @@ export class PaymentController {
     @Req() req: any,
     @Body() body: { amount: number; paymentMethodId: number },
   ): Promise<Withdrawal> {
-    // Auto-approve if payment method is verified via OAuth
+    // Sends straight away only for a destination that was confirmed by e-mail
+    // and has since sat out the trust delay; everything else stays PENDING.
     return this.paymentService.requestWithdrawalAndAutoApprove(req.user.id, body.amount, body.paymentMethodId);
   }
 

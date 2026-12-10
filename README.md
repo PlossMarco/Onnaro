@@ -97,3 +97,9 @@ Two suites need dev dependencies that are not installed: `auth.integration.spec.
 ## Status
 
 Pre-release. AdMob runs on Google's official test IDs, no production domain is registered, and the app has not been published. The Android package `com.onnaro.android` is fixed from the first Play Store upload onwards and must match the package registered at AdMob.
+
+---
+
+## License
+
+© 2026 Marco Ploß. All rights reserved. The code is public for viewing only and may not be reused, see [LICENSE](LICENSE).

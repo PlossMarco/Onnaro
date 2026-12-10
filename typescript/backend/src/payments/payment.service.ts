@@ -1,6 +1,9 @@
 import { Injectable, Logger, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import * as bcrypt from 'bcrypt';
+import * as crypto from 'crypto';
+import { EmailService } from '../common/services/email.service';
 import { User } from '../entities/user.entity';
 import { Wallet } from '../entities/wallet.entity';
 import { PaymentMethod, PaymentMethodType, PaymentMethodStatus } from '../entities/payment-method.entity';
@@ -15,6 +18,9 @@ import {
   PAYOUT_METHOD_TRUST_DELAY_HOURS,
 } from '../config/economy';
 
+/** How long a payout-destination confirmation code stays usable. */
+const CONFIRMATION_CODE_TTL_MINUTES = 60;
+
 @Injectable()
 export class PaymentService {
   private readonly logger = new Logger(PaymentService.name);
@@ -22,6 +28,8 @@ export class PaymentService {
   constructor(
     @InjectRepository(Wallet)
     private walletsRepository: Repository<Wallet>,
+    @InjectRepository(User)
+    private usersRepository: Repository<User>,
     @InjectRepository(PaymentMethod)
     private paymentMethodsRepository: Repository<PaymentMethod>,
     @InjectRepository(Withdrawal)
@@ -31,6 +39,7 @@ export class PaymentService {
     private stripeService: StripeService,
     private paypalService: PayPalService,
     private auditService: AuditService,
+    private emailService: EmailService,
   ) {}
 
   // === Wallet Management ===
@@ -84,40 +93,121 @@ export class PaymentService {
     });
   }
 
+  /**
+   * Register a payout destination. It is not usable until confirmed.
+   *
+   * The provider checks below only establish that the address is well formed —
+   * PayPal is a regular expression, Stripe a token lookup. Neither shows that
+   * the destination belongs to the person adding it, which is exactly the
+   * question that matters when an account has been taken over. So the method
+   * is stored inactive and a code goes to the address on file; whoever holds
+   * the mailbox decides whether the destination is real.
+   */
   async addPaymentMethod(
     userId: number,
     type: PaymentMethodType,
     identifier: string,
     displayName: string,
   ): Promise<PaymentMethod> {
-    // Verify with payment provider
     if (type === PaymentMethodType.PAYPAL) {
       await this.paypalService.verifyEmail(identifier);
     } else if (type === PaymentMethodType.STRIPE) {
       await this.stripeService.verifyBankAccount(identifier);
     }
 
-    // Remove default from others if this is default
-    if (true) {
-      // First payment method is default
-      await this.paymentMethodsRepository.update(
-        { user: { id: userId } },
-        { isDefault: false },
-      );
+    const user = await this.usersRepository.findOne({ where: { id: userId } });
+    if (!user) {
+      throw new BadRequestException('User not found');
     }
 
+    const code = this.generateConfirmationCode();
+    const expiry = new Date(Date.now() + CONFIRMATION_CODE_TTL_MINUTES * 60 * 1000);
+
+    // Not default and not active yet — an unconfirmed destination must not be
+    // able to displace one the user already confirmed.
     const method = this.paymentMethodsRepository.create({
       user: { id: userId },
       type,
       identifier,
       displayName,
-      isDefault: true,
-      status: PaymentMethodStatus.ACTIVE,
+      isDefault: false,
+      status: PaymentMethodStatus.VERIFICATION_PENDING,
       feePercentage: type === PaymentMethodType.PAYPAL ? 2.5 : 1.5,
-      verifiedAt: new Date(),
+      verifiedAt: null,
+      confirmationCode: await bcrypt.hash(code, 10),
+      confirmationCodeExpiry: expiry,
     });
 
-    return this.paymentMethodsRepository.save(method);
+    const saved = await this.paymentMethodsRepository.save(method);
+
+    await this.emailService.sendPayoutMethodConfirmationEmail(user.email, displayName, code);
+    await this.auditService.logEvent(
+      'PAYOUT_METHOD_ADDED',
+      userId,
+      `Added unconfirmed payout destination ${displayName}`,
+    );
+
+    return saved;
+  }
+
+  /**
+   * Confirm a payout destination with the code sent by e-mail.
+   *
+   * Success is what starts the trust delay, so a destination is only paid out
+   * automatically a while after someone proved they can read the account's
+   * mailbox — not merely after it was typed in.
+   */
+  async confirmPaymentMethod(
+    userId: number,
+    paymentMethodId: number,
+    code: string,
+  ): Promise<PaymentMethod> {
+    const method = await this.paymentMethodsRepository.findOne({
+      where: { id: paymentMethodId, user: { id: userId } },
+    });
+
+    if (!method) {
+      throw new BadRequestException('Payment method not found');
+    }
+    if (method.status !== PaymentMethodStatus.VERIFICATION_PENDING || !method.confirmationCode) {
+      throw new BadRequestException('This payout destination is not awaiting confirmation');
+    }
+    if (!method.confirmationCodeExpiry || new Date(method.confirmationCodeExpiry) < new Date()) {
+      throw new BadRequestException('Confirmation code has expired');
+    }
+
+    const isValid = await bcrypt.compare(code, method.confirmationCode);
+    if (!isValid) {
+      await this.auditService.logEvent(
+        'PAYOUT_METHOD_CONFIRM_FAILED',
+        userId,
+        `Wrong confirmation code for payout destination #${paymentMethodId}`,
+      );
+      throw new BadRequestException('Invalid confirmation code');
+    }
+
+    // Only now does it displace the previous default.
+    await this.paymentMethodsRepository.update({ user: { id: userId } }, { isDefault: false });
+
+    method.status = PaymentMethodStatus.ACTIVE;
+    method.verifiedAt = new Date();
+    method.isDefault = true;
+    method.confirmationCode = null; // One-time use
+    method.confirmationCodeExpiry = null;
+    await this.paymentMethodsRepository.save(method);
+
+    await this.auditService.logEvent(
+      'PAYOUT_METHOD_CONFIRMED',
+      userId,
+      `Confirmed payout destination ${method.displayName}`,
+    );
+
+    return method;
+  }
+
+  /** Six digits — short enough to retype from a phone, one-time and expiring. */
+  private generateConfirmationCode(): string {
+    return crypto.randomInt(0, 1_000_000).toString().padStart(6, '0');
   }
 
   // === Withdrawals ===
@@ -172,6 +262,15 @@ export class PaymentService {
     });
     if (!paymentMethod) {
       throw new BadRequestException('Payment method not found');
+    }
+
+    // An unconfirmed or disabled destination is refused outright rather than
+    // parked as PENDING, so an admin is never in the position of approving a
+    // payout to an address nobody proved they own.
+    if (paymentMethod.status !== PaymentMethodStatus.ACTIVE) {
+      throw new BadRequestException(
+        'This payout destination has not been confirmed yet. Check your email for the confirmation code.',
+      );
     }
 
     // Calculate fee

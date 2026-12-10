@@ -1,4 +1,5 @@
 import { TIMESTAMP, ENUM, decimalTransformer } from './column-types';
+import { Exclude } from 'class-transformer';
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, CreateDateColumn } from 'typeorm';
 import { User } from './user.entity';
 
@@ -50,8 +51,18 @@ export class PaymentMethod {
   @CreateDateColumn()
   createdAt: Date;
 
+  // Set only when the account holder confirmed the destination by e-mail, and
+  // read as "trusted since" — the trust delay in economy.ts counts from here.
   @Column({ type: TIMESTAMP, nullable: true })
   verifiedAt: Date;
+
+  @Exclude()
+  @Column({ type: 'varchar', nullable: true })
+  confirmationCode: string | null; // BCrypt hash — never serialized into API responses
+
+  @Exclude()
+  @Column({ type: TIMESTAMP, nullable: true })
+  confirmationCodeExpiry: Date | null;
 
   @Column({ type: TIMESTAMP, nullable: true })
   lastUsedAt: Date;

@@ -138,6 +138,42 @@ export class EmailService {
   }
 
   /**
+   * Ask the account holder to confirm a newly added payout destination.
+   *
+   * This is the one mail that must reach someone whose account may already be
+   * in the wrong hands, so it says plainly where the money would go and what
+   * to do if they did not ask for it.
+   */
+  async sendPayoutMethodConfirmationEmail(
+    email: string,
+    destination: string,
+    code: string,
+  ): Promise<boolean> {
+    const html = `
+      <div style="font-family: Arial, sans-serif; max-width: 600px;">
+        <h2>Confirm Your Payout Destination</h2>
+        <p>Someone added a new payout destination to your Onnaro account:</p>
+        <p style="font-size: 16px; font-weight: bold; margin: 16px 0;">${destination}</p>
+        <p>Enter this code in the app to confirm it. Until you do, no money can be sent there.</p>
+        <div style="background-color: #f4f4f4; padding: 16px; margin: 20px 0; font-size: 24px; letter-spacing: 4px; text-align: center; font-weight: bold;">
+          ${code}
+        </div>
+        <p style="color: #999; font-size: 12px;">This code expires in 1 hour.</p>
+        <p style="color: #b91c1c; font-size: 13px;">
+          If you did not add this, someone else may have access to your account.
+          Change your password immediately and do not enter the code.
+        </p>
+      </div>
+    `;
+
+    return this.sendEmail({
+      to: email,
+      subject: 'Confirm your payout destination - Onnaro',
+      html,
+    });
+  }
+
+  /**
    * Send withdrawal confirmation email
    */
   async sendWithdrawalConfirmationEmail(
